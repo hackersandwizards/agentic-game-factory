@@ -1,24 +1,35 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const heroX = (page: Page) =>
+const view = (page: Page) =>
   page.evaluate(() => {
     const { game } = window as unknown as { game: { scene: { getScene(key: string): unknown } } };
-    return (game.scene.getScene("office") as { hero: { x: number } }).hero.x;
+    const office = game.scene.getScene("office") as {
+      hero: { x: number };
+      cameras: { main: { scrollX: number } };
+    };
+    return { heroX: office.hero.x, scrollX: office.cameras.main.scrollX };
   });
 
-test("the arrow keys walk the hero right and left", async ({ page }) => {
+test.beforeEach(async ({ page }) => {
   await page.goto("/examples/the-ai-experijens/");
   await page.waitForFunction(() => "game" in window);
-  await expect.poll(() => heroX(page)).toBe(160);
+  await expect.poll(() => view(page)).toEqual({ heroX: 160, scrollX: 0 });
+});
 
+test("the arrow keys walk the hero right and left", async ({ page }) => {
   await page.keyboard.down("ArrowRight");
   await page.waitForTimeout(400);
   await page.keyboard.up("ArrowRight");
-  const right = await heroX(page);
-  expect(right).toBeGreaterThan(160);
+  expect((await view(page)).heroX).toBeGreaterThan(160);
 
   await page.keyboard.down("ArrowLeft");
   await page.waitForTimeout(800);
   await page.keyboard.up("ArrowLeft");
-  expect(await heroX(page)).toBeLessThan(160);
+  expect((await view(page)).heroX).toBeLessThan(160);
+});
+
+test("the building scrolls with the hero and stops at its right end", async ({ page }) => {
+  await page.keyboard.down("ArrowRight");
+  await expect.poll(() => view(page), { timeout: 12_000 }).toEqual({ heroX: 624, scrollX: 320 });
+  await page.keyboard.up("ArrowRight");
 });

@@ -5,6 +5,8 @@ Decisions the next session needs, one line each.
 - The scene's key is `office`; tests read `window.game.scene.getScene("office").hero.x`.
 - The hero is the texture `hero`, 32x48, drawn facing right in `hero.ts` and flipped to face left.
 - The canvas is 320x180; the floor's top edge is `FLOOR_Y` 152 and his feet stand 4 px into it.
-- He walks at 60 px per second, without physics: `update()` sets `x` and clamps it to the screen.
+- He walks at 60 px per second, without physics: `update()` sets `x` and clamps it to the world.
+- The world is `WORLD_WIDTH` 640 wide: the open space from 0, the bar from `BAR_X` 400. The main camera follows him inside those bounds; tests read `cameras.main.scrollX`, 0 at the left end and 320 at the right.
+- The building is plain rectangles added in `create()` until quest 9 bakes the real art.
 - His T-shirt shows a generic skull and crossed bones, never a club's crest.
 - Playwright plays the built game: run `bun run build` before a single spec, or the test sees the old `dist/`.
