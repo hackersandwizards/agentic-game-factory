@@ -1,0 +1,65 @@
+# The AI ExperiJENS
+
+You play the office's AI go-to guy on his last day: colleagues ambush you with AI myths, you pick the right comeback to win each duel, and you beat the CEO at the bar to leave as a consultant.
+
+Built by Jens for his former colleagues on 5 evenings. Input: keyboard. Works with a coding agent: every day.
+
+## Reference games
+
+- [The Secret of Monkey Island, insult sword fighting](https://www.adventuregamestudio.co.uk/wiki/Insult_Swordfighting): steal the duel rule. A lost exchange teaches the right comeback, the first to three points wins, and the boss needs known comebacks against new lines.
+- [Why Adventure Games Suck, Ron Gilbert](https://grumpygamer.com/why_adventure_games_suck/): steal the rules. A clear goal from the first screen, no death, steady visible progress, answers that make sense.
+- [Indiana Jones and the Fate of Atlantis, game flow](https://stum.de/2013/01/21/game-flow-part-one-dissecting-indiana-jones-and-the-fate-of-atlantis-part-2/): steal the pacing. One new element at a time, and a place that changes when you come back to it.
+- [Zak McKracken and the Alien Mindbenders](https://sf-encyclopedia.com/entry/zak_mckracken_and_the_alien_mindbenders): steal the voice. The hero comments on events in tabloid headlines.
+- [Detectivania, postmortem](https://pixelpoppers.itch.io/detectivania/devlog/84591/postmortem-detectivania): steal the warning. What you learn must change a later conversation, not only unlock it.
+
+## Core loop
+
+1. Walk through the brick building, from the open space to the bar.
+2. Talk to a colleague: they state an AI myth.
+3. Pick one of four comebacks. A wrong pick shows the right one, and it joins your learned list.
+4. Win the duel at three points, or lose it and try again with what you learned.
+5. Beat every colleague, then beat the CEO at the bar with the comebacks you learned.
+
+## Controls
+
+- Left and right arrow: walk.
+- Space: talk to the person you stand next to, confirm a comeback, advance a line.
+- Up and down arrow: choose a comeback.
+
+## Art direction
+
+A side view, as in the adventure games of the early nineties: you walk left and right through one wide scene that scrolls, with the comebacks listed in a panel across the bottom and each speaker's line above their head in their own colour.
+
+- Place: an old brick building. On the left an open-plan office with arched windows, desks and whiteboards; on the right a bar with a counter, shelves and warm lamps.
+- Palette: brick red `#8b3a2e`, mortar sand `#d9b382`, dusk blue `#1f2a44`, lamp amber `#f59e0b`, bar teal `#2fa39a`, night `#0b1118`.
+- Canvas: the 320x180 of `main.ts`, the scene 640 wide. Sprites are grids of characters drawn in code, the hero about 16x24.
+- Mood: dusk, funny, a little swagger. Sound is cut from v1.
+- Language: English. Every character is invented; no real colleague is named.
+- All art is drawn in code or own work. Nothing is taken from the reference games: no character, name, background or font.
+
+## Not in v1
+
+- More rooms or floors, and doors between them.
+- An inventory, and items to combine.
+- Save games.
+- Sound and music.
+- Touch controls.
+- A random order of myths.
+- An online leaderboard, or anything that needs a server or an account.
+- Real names of colleagues.
+- A menu or settings.
+
+## Quests
+
+- [ ] 1. The go-to guy stands on the office floor and walks left and right, replacing the square. Done when: a screenshot shows him on the floor, and a test holds the right arrow and reads a larger `x`.
+- [ ] 2. The brick building is 640 wide and scrolls with him: the open space on the left, the bar on the right. Done when: a screenshot at the far right shows the bar counter, and one at the far left does not.
+- [ ] 3. A colleague stands at a desk. Space next to them opens a myth with four comebacks in the bottom panel; up and down move the highlight. Done when: a test reads the open duel and the highlighted comeback from `window.game`.
+- [ ] 4. The duel counts. The right comeback gives you a point; a wrong one gives the colleague a point, shows the right one and adds it to your learned list; three points end it, and a lost duel starts again. Done when: one test wins with right picks, one loses with wrong picks and reads the longer learned list.
+- [ ] 5. The CEO waits at the bar and duels only once the colleague is beaten. Beating the CEO shows the win screen. Done when: a test reads "locked" before, plays both duels and reads the win state.
+- [ ] 6. Share it: the game runs from `dist/` on GitHub Pages or itch.io. Done when: the public URL opens the game and the first duel can be won there.
+- [ ] 7. Dialogue with choices (S): a short chat before each duel that branches and merges. Rules: short lines, since every branch is content only some players see ([Forgotton Anne](https://www.throughlinegames.com/single-post/2017/09/01/Taming-the-Dialogue-of-Forgotton-Anne)); advance on a key press ([Game accessibility guidelines](https://gameaccessibilityguidelines.com/basic/)). Done when: a test takes both branches and reads the same duel start after each.
+- [ ] 8. The full cast: three colleagues with four myths each, and the CEO with six of those myths rephrased as hype, which only learned comebacks answer. Jens writes the myths. Done when: a test over the data finds exactly one right comeback per myth and every CEO answer among the colleagues' answers.
+- [ ] 9. The building looks like the art direction: brick walls, arched windows, desks, the bar with its shelves and lamps, baked into textures at boot. Done when: screenshots of the open space and the bar show them in the palette, and the frame budget test stays under 16.7 ms.
+- [ ] 10. The cast comes alive: he walks in steps, speakers move while they talk, and each line shows above its speaker in their colour. Done when: two screenshots a moment apart differ in the walk, and one shows a line above the colleague.
+- [ ] 11. The narrator: every duel ends with a tabloid headline, one for a win and one for a loss. Done when: a test reads a different headline after a won and a lost duel.
+- [ ] 12. Score and rank (S): the win screen adds up the run and shows a title, from "Prompt Intern" to "AI Consultant", and keeps the best one. Rules: the best score is kept in `localStorage`, read in `try`/`catch` with a fresh start as the fallback ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)). Done when: a test wins without a wrong pick and reads the top title, and one with wrong picks reads a lower one.
