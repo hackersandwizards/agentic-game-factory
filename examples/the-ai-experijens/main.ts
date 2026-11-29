@@ -1,31 +1,33 @@
 import Phaser from "phaser";
-
-// The empty starting game: one scene, one square you move with the arrow keys.
-// Build your own game from here, one small step at a time (see GAME.md once /game-wizard wrote it).
+import { bakeHero } from "./hero";
 
 const WIDTH = 320;
 const HEIGHT = 180;
-const SPEED = 120;
+const FLOOR_Y = 152;
+const SPEED = 60;
+const HALF_HERO = 16;
 
-class GameScene extends Phaser.Scene {
-  private player!: Phaser.GameObjects.Rectangle;
+class Office extends Phaser.Scene {
+  hero!: Phaser.GameObjects.Image;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
 
+  constructor() {
+    super("office");
+  }
+
   create() {
-    this.player = this.add.rectangle(WIDTH / 2, HEIGHT / 2, 12, 12, 0xf59e0b);
-    this.physics.add.existing(this.player);
-    this.body().setCollideWorldBounds(true);
+    bakeHero(this);
+    this.add.rectangle(0, FLOOR_Y, WIDTH, HEIGHT - FLOOR_Y, 0xd9b382).setOrigin(0);
+    this.hero = this.add.image(WIDTH / 2, FLOOR_Y + 4, "hero").setOrigin(0.5, 1);
     this.cursors = this.input.keyboard!.createCursorKeys();
   }
 
-  update() {
-    const x = Number(this.cursors.right.isDown) - Number(this.cursors.left.isDown);
-    const y = Number(this.cursors.down.isDown) - Number(this.cursors.up.isDown);
-    this.body().setVelocity(x * SPEED, y * SPEED);
-  }
-
-  private body() {
-    return this.player.body as Phaser.Physics.Arcade.Body;
+  update(_time: number, delta: number) {
+    const direction = Number(this.cursors.right.isDown) - Number(this.cursors.left.isDown);
+    if (direction === 0) return;
+    const x = this.hero.x + (direction * SPEED * delta) / 1000;
+    this.hero.x = Phaser.Math.Clamp(x, HALF_HERO, WIDTH - HALF_HERO);
+    this.hero.setFlipX(direction < 0);
   }
 }
 
@@ -35,12 +37,10 @@ const game = new Phaser.Game({
   width: WIDTH,
   height: HEIGHT,
   pixelArt: true,
-  backgroundColor: "#0b1118",
+  backgroundColor: "#1f2a44",
   scale: { mode: Phaser.Scale.NONE, zoom: Phaser.Scale.MAX_ZOOM, autoCenter: Phaser.Scale.CENTER_BOTH },
-  // Fixed 60 Hz step: interpolate drawing (examples/present/entities/wizard.ts and wizard/drawing.ts) or it judders at 120/144/59.94 Hz.
-  physics: { default: "arcade" },
-  scene: GameScene,
+  scene: Office,
 });
 addEventListener("resize", () => game.scale.setMaxZoom());
-// On window so your tests can read game state, as the example's tests read it there.
+// On window so the tests can read game state.
 Object.assign(window, { game });

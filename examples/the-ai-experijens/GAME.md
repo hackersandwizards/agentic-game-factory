@@ -32,7 +32,7 @@ A side view, as in the adventure games of the early nineties: you walk left and 
 
 - Place: an old brick building. On the left an open-plan office with arched windows, desks and whiteboards; on the right a bar with a counter, shelves and warm lamps.
 - Palette: brick red `#8b3a2e`, mortar sand `#d9b382`, dusk blue `#1f2a44`, lamp amber `#f59e0b`, bar teal `#2fa39a`, night `#0b1118`.
-- Canvas: the 320x180 of `main.ts`, the scene 640 wide. Sprites are grids of characters drawn in code, the hero about 16x24.
+- Canvas: the 320x180 of `main.ts`, the scene 640 wide. Sprites are grids of characters drawn in code, the hero 32x48.
 - Mood: dusk, funny, a little swagger. Sound is cut from v1.
 - Language: English. Every character is invented; no real colleague is named.
 - All art is drawn in code or own work. Nothing is taken from the reference games: no character, name, background or font.
@@ -51,7 +51,7 @@ A side view, as in the adventure games of the early nineties: you walk left and 
 
 ## Quests
 
-- [ ] 1. The go-to guy stands on the office floor and walks left and right, replacing the square. Done when: a screenshot shows him on the floor, and a test holds the right arrow and reads a larger `x`.
+- [x] 1. The go-to guy stands on the office floor and walks left and right, replacing the square. Done when: a screenshot shows him on the floor, and a test holds the right arrow and reads a larger `x`. Habit: Plan mode. A test against the built game proves nothing until `dist/` is rebuilt: the first red run failed on a stale build, not on the rule.
 - [ ] 2. The brick building is 640 wide and scrolls with him: the open space on the left, the bar on the right. Done when: a screenshot at the far right shows the bar counter, and one at the far left does not.
 - [ ] 3. A colleague stands at a desk. Space next to them opens a myth with four comebacks in the bottom panel; up and down move the highlight. Done when: a test reads the open duel and the highlighted comeback from `window.game`.
 - [ ] 4. The duel counts. The right comeback gives you a point; a wrong one gives the colleague a point, shows the right one and adds it to your learned list; three points end it, and a lost duel starts again. Done when: one test wins with right picks, one loses with wrong picks and reads the longer learned list.
