@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
+import { bake } from "./bake";
 
-// One letter is one pixel, "." is empty. Change the rows to redraw him, the legend to recolour him.
+// Change the rows to redraw him, the legend to recolour him.
 const LEGEND: Record<string, string> = {
   c: "#f4b6c8", // cap
   K: "#fcdbe5", // cap, lit
@@ -71,17 +72,5 @@ const HERO = [
   ".........BBBBBBB.BBBBBBB........",
 ];
 
-/** Draws the hero into the texture "hero", once per game. He faces right. */
-export function bakeHero(scene: Phaser.Scene) {
-  if (scene.textures.exists("hero")) return;
-  const texture = scene.textures.createCanvas("hero", HERO[0].length, HERO.length)!;
-  const ctx = texture.getContext();
-  HERO.forEach((row, y) =>
-    Array.from(row).forEach((char, x) => {
-      if (!LEGEND[char]) return;
-      ctx.fillStyle = LEGEND[char];
-      ctx.fillRect(x, y, 1, 1);
-    }),
-  );
-  texture.refresh();
-}
+/** Draws the hero into the texture "hero". He faces right. */
+export const bakeHero = (scene: Phaser.Scene) => bake(scene, "hero", HERO, LEGEND);

@@ -11,3 +11,9 @@ Decisions the next session needs, one line each.
 - A `.` in a sprite grid is see-through: inside a body every pixel has a letter, and a new sprite is screenshot against the brick wall, where a hole shows.
 - His T-shirt shows a generic skull and crossed bones, never a club's crest.
 - Playwright plays the built game: run `bun run build` before a single spec, or the test sees the old `dist/`.
+- The colleague is the texture `colleague`, 32x48, facing left, at `COLLEAGUE_X` 280 beside a desk; Space within `TALK_RANGE` 40 px opens the duel.
+- Tests read the open duel as `office.duel` (`{ myth, comebacks }`, or `null`) and the chosen line as `office.highlight`; the hero stands still while it is open.
+- The comebacks show in a panel over the bottom 44 px (`PANEL_Y` 136), fixed to the screen and visible only during a duel; the myth shows above the heads.
+- Text is Press Start 2P at 8 px through `crisp()`, 38 letters to a line: a comeback is one line, a myth two. Nothing checks the length until quest 8's data test.
+- A key that acts once per press (Space, up, down) goes through `onKey`, never `JustDown` in `update()`, which loses a press shorter than a frame.
+- `FIRST_MYTH` in `duel.ts` is a placeholder until Jens writes the myths.
