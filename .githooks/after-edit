@@ -1,0 +1,10 @@
+#!/bin/sh
+# Claude Code PostToolUse hook: after an edit inside a game's folder, run that game's unit tests.
+# Exit 2 hands the failing output back to the agent; any other edit passes silently.
+cd "$(git rev-parse --show-toplevel)" || exit 0
+game=$(bun -e 'const input = await Bun.stdin.json(); const match = /examples\/[^/]+\//.exec(input.tool_input?.file_path ?? ""); console.log(match?.[0] ?? "")')
+[ -n "$game" ] || exit 0
+output=$(bun run test --passWithNoTests "$game" 2>&1) || {
+  printf '%s\n' "$output" >&2
+  exit 2
+}

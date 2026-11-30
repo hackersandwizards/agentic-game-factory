@@ -5,9 +5,10 @@ import { addCharacter, idle, Speech } from "./cast";
 import { CHATS, type Chat } from "./chat";
 import { bakeCeo } from "./ceo";
 import { bakeColleague } from "./colleague";
-import { CEO_MYTHS, judge, MYTHS, outcome, type Myth, type Score } from "./duel";
+import { judge, outcome, type Myth, type Score } from "./duel";
 import { bakeHero, HERO_WALK } from "./hero";
 import { onKey } from "./keys";
+import { FLOORS } from "./myths";
 import { AMBER, CEO_X, COLLEAGUE_X, DUSK, HEIGHT, NIGHT, SAND, WIDTH, WORLD_WIDTH } from "./place";
 import { crisp } from "./text";
 
@@ -15,6 +16,8 @@ const SPEED = 60;
 const HALF_HERO = 16;
 const TALK_RANGE = 40;
 const PANEL_Y = 136;
+const COLLEAGUE_MYTHS = FLOORS[0].colleagues[0].myths;
+const CEO_MYTHS = FLOORS[FLOORS.length - 1].boss.myths;
 const LINE_HEIGHT = 10;
 const RED = "#e2694f";
 const VERDICT = { won: "Fine, you win this one.", lost: "Ha! Come back when you know more." };
@@ -110,7 +113,7 @@ class Office extends Phaser.Scene {
   }
 
   private ask() {
-    const myths = this.boss ? CEO_MYTHS : MYTHS;
+    const myths = this.boss ? CEO_MYTHS : COLLEAGUE_MYTHS;
     const myth = myths[this.round % myths.length];
     this.duel = myth;
     this.answered = false;

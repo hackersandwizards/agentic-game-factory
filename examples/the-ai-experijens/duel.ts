@@ -6,6 +6,18 @@ export interface Myth {
   right: number;
 }
 
+export interface Person {
+  /** Invented, never a real colleague's. */
+  name: string;
+  myths: Myth[];
+}
+
+/** One floor of the building: three colleagues who teach comebacks, and the boss who tests them. */
+export interface Floor {
+  colleagues: Person[];
+  boss: Person;
+}
+
 export interface Score {
   you: number;
   them: number;
@@ -14,74 +26,6 @@ export interface Score {
 }
 
 const WIN_POINTS = 3;
-
-// TODO(Jens): placeholders until you write the myths and their four comebacks.
-export const MYTHS: Myth[] = [
-  {
-    myth: "AI just guesses the next word. It can't really do anything.",
-    comebacks: [
-      "So do you, and you still got hired.",
-      "True. Let's go back to fax machines.",
-      "It's magic. Nobody knows how.",
-      "Guessing well is called a skill.",
-    ],
-    right: 3,
-  },
-  {
-    myth: "AI will take all our jobs by next year.",
-    comebacks: [
-      "Good. I wanted Fridays off anyway.",
-      "It takes tasks, not whole jobs.",
-      "Yours first, if you keep saying that.",
-      "No, robots are far too lazy.",
-    ],
-    right: 1,
-  },
-  {
-    myth: "You can't trust AI. It makes everything up.",
-    comebacks: [
-      "Then check it, like any colleague.",
-      "It never lies. It read the internet.",
-      "Same goes for the canteen menu.",
-      "Only on Mondays, to be fair.",
-    ],
-    right: 0,
-  },
-];
-
-// TODO(Jens): placeholders. The CEO's hype: each right comeback is one the colleague's myths teach.
-export const CEO_MYTHS: Myth[] = [
-  {
-    myth: "Our new AI is never wrong. I asked it myself.",
-    comebacks: [
-      "It never lies. It read the internet.",
-      "Only on Mondays, to be fair.",
-      "Then check it, like any colleague.",
-      "Same goes for the canteen menu.",
-    ],
-    right: 2,
-  },
-  {
-    myth: "The AI does everyone's job now. Fire them all.",
-    comebacks: [
-      "It takes tasks, not whole jobs.",
-      "No, robots are far too lazy.",
-      "Good. I wanted Fridays off anyway.",
-      "Yours first, if you keep saying that.",
-    ],
-    right: 0,
-  },
-  {
-    myth: "It's only autocomplete, so the budget is zero.",
-    comebacks: [
-      "It's magic. Nobody knows how.",
-      "True. Let's go back to fax machines.",
-      "So do you, and you still got hired.",
-      "Guessing well is called a skill.",
-    ],
-    right: 3,
-  },
-];
 
 /** Counts one exchange into `score`: `pick` is the index of the comeback the player chose for `myth`. */
 export function judge(myth: Myth, pick: number, score: Score): void {
