@@ -1,26 +1,31 @@
 import "@fontsource/press-start-2p/latin-400.css";
 import Phaser from "phaser";
+import { bakeBuilding } from "./building";
 import { bakeCeo } from "./ceo";
 import { bakeColleague } from "./colleague";
 import { judge, MYTHS, outcome, type Myth, type Score } from "./duel";
 import { bakeHero } from "./hero";
 import { onKey } from "./keys";
+import {
+  AMBER,
+  CEO_X,
+  COLLEAGUE_X,
+  DUSK,
+  FLOOR_Y,
+  HEIGHT,
+  NIGHT,
+  SAND,
+  TEAL,
+  WIDTH,
+  WORLD_WIDTH,
+} from "./place";
 import { crisp } from "./text";
 
-const WIDTH = 320;
-const HEIGHT = 180;
-const FLOOR_Y = 152;
 const SPEED = 60;
-const WORLD_WIDTH = 640;
-const BAR_X = 400;
 const HALF_HERO = 16;
-const COLLEAGUE_X = 280;
-const CEO_X = 440;
 const TALK_RANGE = 40;
 const PANEL_Y = 136;
 const LINE_HEIGHT = 10;
-const SAND = "#d9b382";
-const AMBER = "#f59e0b";
 const RED = "#e2694f";
 const TEXT: Phaser.Types.GameObjects.Text.TextStyle = {
   fontFamily: '"Press Start 2P"',
@@ -54,12 +59,8 @@ class Office extends Phaser.Scene {
     bakeHero(this);
     bakeColleague(this);
     bakeCeo(this);
-    this.add.rectangle(0, 0, BAR_X, FLOOR_Y, 0x8b3a2e).setOrigin(0);
-    this.add.rectangle(64, 40, 48, 64, 0x1f2a44).setOrigin(0);
-    this.add.rectangle(BAR_X + 114, 24, 12, 8, 0xf59e0b).setOrigin(0);
-    this.add.rectangle(BAR_X + 60, 116, 120, FLOOR_Y - 116, 0x2fa39a).setOrigin(0);
-    this.add.rectangle(0, FLOOR_Y, WORLD_WIDTH, HEIGHT - FLOOR_Y, 0xd9b382).setOrigin(0);
-    this.add.rectangle(COLLEAGUE_X + 20, 128, 48, FLOOR_Y - 128, 0x1f2a44).setOrigin(0);
+    bakeBuilding(this);
+    this.add.image(0, 0, "building").setOrigin(0);
     this.add.image(COLLEAGUE_X, FLOOR_Y + 4, "colleague").setOrigin(0.5, 1);
     this.add.image(CEO_X, FLOOR_Y + 4, "ceo").setOrigin(0.5, 1);
     this.hero = this.add.image(WIDTH / 2, FLOOR_Y + 4, "hero").setOrigin(0.5, 1);
@@ -69,12 +70,12 @@ class Office extends Phaser.Scene {
     this.mythText = this.add
       .text(WIDTH / 2, 104, "", {
         ...TEXT,
-        color: "#5cc4bb",
+        color: TEAL[0],
         align: "center",
         wordWrap: { width: WIDTH - 16 },
       })
       .setOrigin(0.5, 1)
-      .setStroke("#0b1118", 4)
+      .setStroke(NIGHT, 4)
       .setScrollFactor(0)
       .setVisible(false);
     crisp(this.mythText);
@@ -82,7 +83,7 @@ class Office extends Phaser.Scene {
       this.add
         .text(WIDTH / 2, 4, "", TEXT)
         .setOrigin(0.5, 0)
-        .setStroke("#0b1118", 4),
+        .setStroke(NIGHT, 4),
     );
     // From x 0, a letter left of the 38: the first one marks a learned comeback.
     this.comebackTexts = [0, 1, 2, 3].map((line) =>
@@ -207,7 +208,7 @@ const game = new Phaser.Game({
   width: WIDTH,
   height: HEIGHT,
   pixelArt: true,
-  backgroundColor: "#1f2a44",
+  backgroundColor: DUSK,
   scale: { mode: Phaser.Scale.NONE, zoom: Phaser.Scale.MAX_ZOOM, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: Office,
 });
