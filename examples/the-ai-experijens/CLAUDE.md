@@ -14,7 +14,8 @@ Decisions the next session needs, one line each.
 - A `.` in a sprite grid is see-through: inside a body every pixel has a letter, and a new sprite is screenshot against the brick wall, where a hole shows.
 - His T-shirt shows a generic skull and crossed bones, never a club's crest.
 - Playwright plays the built game: run `bun run build` before a single spec, or the test sees the old `dist/`.
-- The colleague is the texture `colleague`, 32x48, facing left, at `COLLEAGUE_X` 280 beside a desk; Space within `TALK_RANGE` 40 px opens the duel.
+- The colleague is the texture `colleague`, 32x48, facing left, at `COLLEAGUE_X` 280 beside a desk; Space within `TALK_RANGE` 40 px opens the chat, or the duel once the chat was had.
+- A chat runs once per opponent before their first duel: `CHATS` in `chat.ts`, keyed by texture key. Opener above them, choices in the duel panel (up/down, Return), then Space hears the reply and Space starts the duel; no timer moves a chat on. Tests read `office.chat` (or `null`) and `office.branch` (-1 until picked). Add one with the game's `add-chat` skill.
 - Tests read the open myth as `office.duel` (`{ myth, comebacks, right }`, or `null`), the chosen line as `office.highlight`, the count as `office.score` (`{ you, them, learned }`), `office.answered` and `office.outcome` (`"won"`, `"lost"` or `null`); the hero stands still while a duel is open.
 - A duel: Return locks in a pick and shows it counted (the right comeback amber, a wrong pick red), Space does nothing until then; `REPLY_DELAY` 1.2 s later the next myth comes by itself, or, once `WIN_POINTS` 3 end it, the duel closes by itself and the opponent's final line stays `LAST_WORD` 2 s; Space after a comeback hurries that reply. Talking again starts at 0:0 with the learned list kept.
 - The CEO is the texture `ceo`, 32x48, facing left, at `CEO_X` 440 by the bar. Space in his range before the colleague is beaten shows his brush-off (`office.locked` true, hero still) and Space again closes it; after, he duels with `CEO_MYTHS`.
@@ -28,7 +29,7 @@ Decisions the next session needs, one line each.
 - The scoring rule is `judge` in `duel.ts`, tested without a browser in `duel.test.ts` (`bun run test`).
 - A comeback line starts at x 0 with one letter before the 38: `*` marks a learned comeback.
 - The comebacks show in a panel over the bottom 44 px (`PANEL_Y` 136), fixed to the screen and visible only during a duel; the spoken line shows above the heads.
-- Text is Press Start 2P at 8 px through `crisp()`, 38 letters to a line: a comeback is one line, a myth two. Nothing checks the length until quest 8's data test.
+- Text is Press Start 2P at 8 px through `crisp()`, 38 letters to a line: a comeback is one line, a myth two. `chat.test.ts` checks the chats' lengths; myths and comebacks wait for quest 8's data test.
 - A key that acts once per press (Space, up, down) goes through `onKey`, never `JustDown` in `update()`, which loses a press shorter than a frame.
 - `MYTHS` in `duel.ts` holds three placeholders until Jens writes the myths.
 - The game is public at `https://jensblond.github.io/agentic-game-factory/examples/the-ai-experijens/`: `origin` is the fork `jensblond/agentic-game-factory`, and `git push origin the-ai-experijens:main` publishes through `pages.yml`; a push to the branch alone does not.

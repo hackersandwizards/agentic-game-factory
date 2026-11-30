@@ -2,6 +2,7 @@ import "@fontsource/press-start-2p/latin-400.css";
 import Phaser from "phaser";
 import { bakeBuilding } from "./building";
 import { addCharacter, idle, Speech } from "./cast";
+import { CHATS, type Chat } from "./chat";
 import { bakeCeo } from "./ceo";
 import { bakeColleague } from "./colleague";
 import { CEO_MYTHS, judge, MYTHS, outcome, type Myth, type Score } from "./duel";
@@ -39,6 +40,12 @@ class Office extends Phaser.Scene {
   /** The CEO's brush-off shows: the colleague is not beaten yet. */
   locked = false;
   won = false;
+  /** The talk before an opponent's first duel, `null` outside it. */
+  chat: Chat | null = null;
+  /** The choice he picked in the open chat, -1 until he picks. */
+  branch = -1;
+  private replied = false;
+  private readonly chatted = new Set<Chat>();
   private beaten = false;
   private boss = false;
   private round = 0;
@@ -90,7 +97,9 @@ class Office extends Phaser.Scene {
       .setVisible(false);
     onKey(this, "keydown-SPACE", () => this.talk());
     onKey(this, "keydown-ENTER", () => {
-      if (this.duel && !this.answered) this.answer(this.duel);
+      if (!this.choosing) return;
+      if (this.duel) this.answer(this.duel);
+      else if (this.chat) this.choose(this.chat);
     });
     onKey(this, "keydown-DOWN", () => this.moveHighlight(this.highlight + 1));
     onKey(this, "keydown-UP", () => this.moveHighlight(this.highlight - 1));
@@ -106,12 +115,25 @@ class Office extends Phaser.Scene {
     this.duel = myth;
     this.answered = false;
     this.speech.say(this.opponent, myth.myth);
-    this.comebackTexts.forEach((text, line) => {
-      const comeback = myth.comebacks[line];
-      text.setText((this.score.learned.includes(comeback) ? "*" : " ") + comeback).setColor(SAND);
-    });
-    this.moveHighlight(0);
+    this.showOptions(
+      myth.comebacks.map((comeback) => (this.score.learned.includes(comeback) ? "*" : " ") + comeback),
+    );
     this.showScore();
+  }
+
+  /** Fills the panel with `lines`, each starting with its margin letter, and highlights the first. */
+  private showOptions(lines: string[]) {
+    this.comebackTexts.forEach((text, line) => text.setText(lines[line] ?? "").setColor(SAND));
+    this.moveHighlight(0);
+  }
+
+  /** How many panel lines hold a choice. */
+  private get options() {
+    return (this.chat?.choices ?? this.duel?.comebacks ?? []).length;
+  }
+
+  private get choosing() {
+    return (this.duel !== null && !this.answered) || (this.chat !== null && this.branch < 0);
   }
 
   private answer(myth: Myth) {
@@ -140,9 +162,9 @@ class Office extends Phaser.Scene {
   }
 
   private moveHighlight(to: number) {
-    if (!this.duel || this.answered) return;
+    if (!this.choosing) return;
     this.comebackTexts[this.highlight].setColor(SAND);
-    this.highlight = Phaser.Math.Clamp(to, 0, this.comebackTexts.length - 1);
+    this.highlight = Phaser.Math.Clamp(to, 0, this.options - 1);
     this.comebackTexts[this.highlight].setColor(AMBER);
   }
 
@@ -151,7 +173,8 @@ class Office extends Phaser.Scene {
     if (this.locked) {
       this.locked = false;
       this.speech.hush();
-    } else if (!this.duel) this.approach();
+    } else if (this.chat) this.chatOn(this.chat);
+    else if (!this.duel) this.approach();
     else if (this.answered) this.speech.hurry();
   }
 
@@ -168,6 +191,42 @@ class Office extends Phaser.Scene {
       return;
     }
     this.boss = boss;
+    const chat = CHATS[this.opponent.texture.key as keyof typeof CHATS];
+    if (this.chatted.has(chat)) this.startDuel();
+    else this.openChat(chat);
+  }
+
+  /** The opponent opens the chat, and his choices fill the panel. */
+  private openChat(chat: Chat) {
+    this.chatted.add(chat);
+    this.chat = chat;
+    this.branch = -1;
+    this.replied = false;
+    this.scoreText.setText("");
+    this.panel.setVisible(true);
+    this.speech.say(this.opponent, chat.opener);
+    this.showOptions(chat.choices.map((choice) => ` ${choice.say}`));
+  }
+
+  private choose(chat: Chat) {
+    this.branch = this.highlight;
+    this.panel.setVisible(false);
+    this.speech.say(this.hero, chat.choices[this.branch].say);
+  }
+
+  /** Space in a chat: after his choice the opponent replies, and after the reply the duel starts. */
+  private chatOn(chat: Chat) {
+    if (this.branch < 0) return;
+    if (!this.replied) {
+      this.replied = true;
+      this.speech.say(this.opponent, chat.choices[this.branch].reply);
+      return;
+    }
+    this.chat = null;
+    this.startDuel();
+  }
+
+  private startDuel() {
     this.score.you = 0;
     this.score.them = 0;
     this.round = 0;
@@ -193,7 +252,7 @@ class Office extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
-    if (this.duel || this.locked || this.won) return;
+    if (this.duel || this.chat || this.locked || this.won) return;
     const direction = Number(this.cursors.right.isDown) - Number(this.cursors.left.isDown);
     this.hero.play(direction ? "walk" : "hero-idle", true);
     if (direction === 0) return;

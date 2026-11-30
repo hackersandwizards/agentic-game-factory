@@ -1,0 +1,135 @@
+import { expect, type Page } from "@playwright/test";
+
+export const view = (page: Page) =>
+  page.evaluate(() => {
+    const { game } = window as unknown as { game: { scene: { getScene(key: string): unknown } } };
+    const office = game.scene.getScene("office") as {
+      hero: { x: number; frame: { name: string | number } };
+      colleague: { x: number; y: number; height: number; frame: { name: string | number } };
+      chat: object | null;
+      branch: number;
+      speech: {
+        line: {
+          text: string;
+          visible: boolean;
+          style: { color: string };
+          getBounds(): { left: number; right: number; bottom: number };
+        };
+      };
+      duel: { myth: string; comebacks: string[]; right: number } | null;
+      highlight: number;
+      answered: boolean;
+      score: { you: number; them: number; learned: string[] };
+      outcome: string | null;
+      locked: boolean;
+      won: boolean;
+    };
+    const bounds = office.speech.line.getBounds();
+    return {
+      heroX: office.hero.x,
+      heroFrame: office.hero.frame.name,
+      colleagueFrame: office.colleague.frame.name,
+      line: {
+        visible: office.speech.line.visible,
+        color: office.speech.line.style.color,
+        spans: bounds.left <= office.colleague.x && office.colleague.x <= bounds.right,
+        above: bounds.bottom <= office.colleague.y - office.colleague.height,
+      },
+      myth: office.duel?.myth ?? null,
+      comebacks: office.duel?.comebacks.length ?? 0,
+      highlighted: office.duel?.comebacks[office.highlight] ?? null,
+      highlight: office.highlight,
+      right: office.duel?.right ?? -1,
+      answered: office.answered,
+      waiting: office.duel !== null && !office.answered,
+      you: office.score.you,
+      them: office.score.them,
+      learned: office.score.learned.length,
+      outcome: office.outcome,
+      locked: office.locked,
+      won: office.won,
+      chat: office.chat !== null,
+      branch: office.branch,
+      said: office.speech.line.text,
+    };
+  });
+
+export const walk = async (page: Page, key: "ArrowLeft" | "ArrowRight", arrived: (x: number) => boolean) => {
+  await page.keyboard.down(key);
+  await expect
+    .poll(async () => arrived((await view(page)).heroX), { intervals: [50], timeout: 10_000 })
+    .toBe(true);
+  await page.keyboard.up(key);
+};
+export const walkToColleague = (page: Page) => walk(page, "ArrowRight", (x) => x > 245);
+export const walkToCeo = (page: Page) => walk(page, "ArrowRight", (x) => x > 405);
+
+/** Holds the right arrow for a moment and reads how far he got. */
+export const pushRight = async (page: Page) => {
+  const { heroX } = await view(page);
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(300);
+  await page.keyboard.up("ArrowRight");
+  return (await view(page)).heroX - heroX;
+};
+
+/** Moves the highlight down to panel line `line` and presses Return on it. */
+const confirm = async (page: Page, line: number) => {
+  for (let step = 0; step < line; step++) await page.keyboard.press("ArrowDown");
+  await expect.poll(async () => (await view(page)).highlight).toBe(line);
+  await page.keyboard.press("Enter");
+};
+
+/** Confirms the right comeback of the open myth, or the one below it, and waits for the exchange to be counted. */
+export const pick = async (page: Page, wrong: boolean) => {
+  const { right } = await view(page);
+  await confirm(page, wrong ? (right + 1) % 4 : right);
+  await expect.poll(async () => (await view(page)).answered).toBe(true);
+};
+
+/** Picks `branch` in the open chat, Space hears the reply and Space again starts the duel; returns the reply heard. */
+export const chatThrough = async (page: Page, branch: number) => {
+  await confirm(page, branch);
+  await expect.poll(async () => (await view(page)).branch).toBe(branch);
+  const chosen = (await view(page)).said;
+  let heard = chosen;
+  await page.keyboard.press("Space");
+  await expect.poll(async () => (heard = (await view(page)).said)).not.toBe(chosen);
+  await page.keyboard.press("Space");
+  return heard;
+};
+
+/** Opens the duel, through the chat at a first meeting, or goes on to the next myth, and waits until that myth waits for a pick. */
+export const next = async (page: Page) => {
+  await page.keyboard.press("Space");
+  let chat = false;
+  await expect
+    .poll(async () => {
+      const state = await view(page);
+      chat = state.chat;
+      return state.waiting || chat;
+    })
+    .toBe(true);
+  if (chat) await chatThrough(page, 0);
+  await expect.poll(async () => (await view(page)).waiting).toBe(true);
+};
+
+/** Waits for a decided duel to close by itself: a Space here could come after the close and open the next duel. */
+export const closed = (page: Page) =>
+  expect.poll(async () => (await view(page)).myth, { timeout: 3000 }).toBeNull();
+
+/** Wins the duel with whoever stands in talking range, and closes it. */
+export const winDuel = async (page: Page) => {
+  for (let point = 0; point < 3; point++) {
+    await next(page);
+    await pick(page, false);
+  }
+  await closed(page);
+};
+
+/** Opens the game and waits until he stands at his start. */
+export const start = async (page: Page) => {
+  await page.goto("/examples/the-ai-experijens/");
+  await page.waitForFunction(() => "game" in window);
+  await expect.poll(async () => (await view(page)).heroX).toBe(160);
+};

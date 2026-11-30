@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add a chat"
+  short_description: "Add a talk with choices before a duel"
+  default_prompt: "Use $add-chat to give the CEO a chat before his duel."
