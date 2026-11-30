@@ -33,4 +33,6 @@ Decisions the next session needs, one line each.
 - A key that acts once per press (Space, up, down) goes through `onKey`, never `JustDown` in `update()`, which loses a press shorter than a frame.
 - `MYTHS` in `duel.ts` holds three placeholders until Jens writes the myths.
 - The game is public at `https://jensblond.github.io/agentic-game-factory/examples/the-ai-experijens/`: `origin` is the fork `jensblond/agentic-game-factory`, and `git push origin the-ai-experijens:main` publishes through `pages.yml`; a push to the branch alone does not.
+- Play the public page with the playtest script as page `/agentic-game-factory/examples/the-ai-experijens/` and `--url=https://jensblond.github.io/`: a path in `--url` is dropped by the page's leading slash.
+- Jens does not use CodeRabbit: a quest's code review is the quest skill's checklist over `git diff`.
 - `cover.webp` is the tile on the games list: retake it with the playtest script's `--cover` after the look changes.
