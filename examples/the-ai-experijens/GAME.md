@@ -23,8 +23,9 @@ Built by Jens for his former colleagues on 5 evenings. Input: keyboard. Works wi
 ## Controls
 
 - Left and right arrow: walk.
-- Space: talk to the person you stand next to, confirm a comeback, advance a line.
+- Space: talk to the person you stand next to, advance a line.
 - Up and down arrow: choose a comeback.
+- Return: lock in the comeback.
 
 ## Art direction
 
@@ -39,7 +40,7 @@ A side view, as in the adventure games of the early nineties: you walk left and 
 
 ## Not in v1
 
-- More rooms or floors, and doors between them.
+- More floors.
 - An inventory, and items to combine.
 - Save games.
 - Sound and music.
@@ -57,9 +58,10 @@ A side view, as in the adventure games of the early nineties: you walk left and 
 - [x] 4. The duel counts. The right comeback gives you a point; a wrong one gives the colleague a point, shows the right one and adds it to your learned list; three points end it, and a lost duel starts again. Done when: one test wins with right picks, one loses with wrong picks and reads the longer learned list. Habit: Grill me. "Three points end it" hid a question the line never asked: with fewer myths than exchanges, which myth comes next; asking before the plan settled it in one answer instead of one rebuild.
 - [x] 5. The CEO waits at the bar and duels only once the colleague is beaten. Beating the CEO shows the win screen. Done when: a test reads "locked" before, plays both duels and reads the win state. Habit: Autopilot. The first autopilot passed while three rules could break unseen (a lost duel unlocking the CEO, walking under the win screen, Space after the win): a fresh reviewer named them, and breaking each rule once turned the script red.
 - [x] 6. Share it: the game runs from `dist/` on GitHub Pages or itch.io. Done when: the public URL opens the game and the first duel can be won there. Habit: Ship it. The gate went red once before the publish, on a page that loaded too slowly in the first test, not on a rule: running that one spec alone told the two apart before anything went public.
+- [ ] 9. The building looks like the art direction: brick walls, arched windows, desks, the bar with its shelves and lamps, baked into textures at boot. No surface stays one flat colour: bricks with mortar lines and worn spots, wood grain, shading towards the corners and pools of lamp light, as rich as the painted backgrounds of early-nineties adventures and with none of their art. Done when: screenshots of the open space and the bar show them in the palette, and the frame budget test stays under 16.7 ms.
+- [ ] 10. The cast comes alive: he walks in steps, speakers move while they talk, and each line shows above its speaker in their colour. Done when: two screenshots a moment apart differ in the walk, and one shows a line above the colleague.
 - [ ] 7. Dialogue with choices (S): a short chat before each duel that branches and merges. Rules: short lines, since every branch is content only some players see ([Forgotton Anne](https://www.throughlinegames.com/single-post/2017/09/01/Taming-the-Dialogue-of-Forgotton-Anne)); advance on a key press ([Game accessibility guidelines](https://gameaccessibilityguidelines.com/basic/)). Done when: a test takes both branches and reads the same duel start after each.
 - [ ] 8. The full cast: three colleagues with four myths each, and the CEO with six of those myths rephrased as hype, which only learned comebacks answer. Jens writes the myths. Done when: a test over the data finds exactly one right comeback per myth and every CEO answer among the colleagues' answers, and no comeback longer than the 38 letters of a panel line.
-- [ ] 9. The building looks like the art direction: brick walls, arched windows, desks, the bar with its shelves and lamps, baked into textures at boot. Done when: screenshots of the open space and the bar show them in the palette, and the frame budget test stays under 16.7 ms.
-- [ ] 10. The cast comes alive: he walks in steps, speakers move while they talk, and each line shows above its speaker in their colour. Done when: two screenshots a moment apart differ in the walk, and one shows a line above the colleague.
 - [ ] 11. The narrator: every duel ends with a tabloid headline, one for a win and one for a loss. Done when: a test reads a different headline after a won and a lost duel.
 - [ ] 12. Score and rank (S): the win screen adds up the run and shows a title, from "Prompt Intern" to "AI Consultant", and keeps the best one. Rules: the best score is kept in `localStorage`, read in `try`/`catch` with a fresh start as the fallback ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)). Done when: a test wins without a wrong pick and reads the top title, and one with wrong picks reads a lower one.
+- [ ] 13. More rooms: a door in the open space leads to a second room and back, with its own colleague to duel. Jens names the room. Done when: a test walks through the door, reads the other room, duels there and walks back.

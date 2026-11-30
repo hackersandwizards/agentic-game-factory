@@ -56,7 +56,7 @@ const pick = async (page: Page, wrong: boolean) => {
   const target = wrong ? (right + 1) % 4 : right;
   for (let line = 0; line < target; line++) await page.keyboard.press("ArrowDown");
   await expect.poll(async () => (await view(page)).highlight).toBe(target);
-  await page.keyboard.press("Space");
+  await page.keyboard.press("Enter");
   await expect.poll(async () => (await view(page)).answered).toBe(true);
 };
 
@@ -108,6 +108,16 @@ test("space next to the colleague opens a myth with four comebacks, and up and d
   await page.keyboard.press("ArrowUp");
   await page.waitForTimeout(200);
   expect((await view(page)).highlight).toBe(0);
+});
+
+test("return locks in a comeback, space does not", async ({ page }) => {
+  await walkToColleague(page);
+  await next(page);
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(200);
+  expect(await view(page)).toMatchObject({ answered: false, you: 0, them: 0 });
+  await page.keyboard.press("Enter");
+  await expect.poll(async () => (await view(page)).answered).toBe(true);
 });
 
 test("the hero stands still while a duel is open", async ({ page }) => {

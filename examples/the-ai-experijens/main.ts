@@ -97,6 +97,9 @@ class Office extends Phaser.Scene {
       .setScrollFactor(0)
       .setVisible(false);
     onKey(this, "keydown-SPACE", () => this.talk());
+    onKey(this, "keydown-ENTER", () => {
+      if (this.duel && !this.answered) this.answer(this.duel);
+    });
     onKey(this, "keydown-DOWN", () => this.moveHighlight(this.highlight + 1));
     onKey(this, "keydown-UP", () => this.moveHighlight(this.highlight - 1));
   }
@@ -145,7 +148,7 @@ class Office extends Phaser.Scene {
       this.locked = false;
       this.mythText.setVisible(false);
     } else if (!this.duel) this.approach();
-    else if (!this.answered) this.answer(this.duel);
+    else if (!this.answered) return;
     else if (this.outcome) this.close(this.outcome === "won");
     else {
       this.round++;

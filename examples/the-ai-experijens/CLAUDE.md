@@ -13,7 +13,7 @@ Decisions the next session needs, one line each.
 - Playwright plays the built game: run `bun run build` before a single spec, or the test sees the old `dist/`.
 - The colleague is the texture `colleague`, 32x48, facing left, at `COLLEAGUE_X` 280 beside a desk; Space within `TALK_RANGE` 40 px opens the duel.
 - Tests read the open myth as `office.duel` (`{ myth, comebacks, right }`, or `null`), the chosen line as `office.highlight`, the count as `office.score` (`{ you, them, learned }`), `office.answered` and `office.outcome` (`"won"`, `"lost"` or `null`); the hero stands still while a duel is open.
-- A duel: Space confirms a pick and shows it counted (the right comeback amber, a wrong pick red), Space again asks the next myth; `WIN_POINTS` 3 end it, and Space closes it. Talking again starts at 0:0 with the learned list kept.
+- A duel: Return locks in a pick and shows it counted (the right comeback amber, a wrong pick red), Space does nothing until then and afterwards asks the next myth; `WIN_POINTS` 3 end it, and Space closes it. Talking again starts at 0:0 with the learned list kept.
 - The CEO is the texture `ceo`, 32x48, facing left, at `CEO_X` 440 by the bar. Space in his range before the colleague is beaten shows his brush-off (`office.locked` true, hero still) and Space again closes it; after, he duels with the same `MYTHS` until quest 8.
 - Winning the CEO's duel and closing it sets `office.won`: a dimmed screen with one line, no key does anything, a reload starts over.
 - The myth, the brush-off and the win line are one text, `mythText`, fixed to the screen outside the panel.
