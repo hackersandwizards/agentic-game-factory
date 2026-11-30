@@ -1,5 +1,5 @@
 import type Phaser from "phaser";
-import { bake } from "./bake";
+import { bake, poses } from "./bake";
 
 const LEGEND: Record<string, string> = {
   h: "#8a8f98", // hair
@@ -70,5 +70,5 @@ const CEO = [
   "........BBBBBBB.BBBBBBB.........",
 ];
 
-/** Draws the CEO into the texture "ceo". He faces left, towards the open space. */
-export const bakeCeo = (scene: Phaser.Scene) => bake(scene, "ceo", CEO, LEGEND);
+/** Draws the CEO into the texture "ceo", in the frames of `poses`. He faces left, towards the open space. */
+export const bakeCeo = (scene: Phaser.Scene) => bake(scene, "ceo", poses(CEO), LEGEND);

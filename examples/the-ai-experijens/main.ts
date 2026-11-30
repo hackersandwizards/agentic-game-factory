@@ -1,24 +1,13 @@
 import "@fontsource/press-start-2p/latin-400.css";
 import Phaser from "phaser";
 import { bakeBuilding } from "./building";
+import { addCharacter, idle, Speech } from "./cast";
 import { bakeCeo } from "./ceo";
 import { bakeColleague } from "./colleague";
-import { judge, MYTHS, outcome, type Myth, type Score } from "./duel";
-import { bakeHero } from "./hero";
+import { CEO_MYTHS, judge, MYTHS, outcome, type Myth, type Score } from "./duel";
+import { bakeHero, HERO_WALK } from "./hero";
 import { onKey } from "./keys";
-import {
-  AMBER,
-  CEO_X,
-  COLLEAGUE_X,
-  DUSK,
-  FLOOR_Y,
-  HEIGHT,
-  NIGHT,
-  SAND,
-  TEAL,
-  WIDTH,
-  WORLD_WIDTH,
-} from "./place";
+import { AMBER, CEO_X, COLLEAGUE_X, DUSK, HEIGHT, NIGHT, SAND, WIDTH, WORLD_WIDTH } from "./place";
 import { crisp } from "./text";
 
 const SPEED = 60;
@@ -27,6 +16,11 @@ const TALK_RANGE = 40;
 const PANEL_Y = 136;
 const LINE_HEIGHT = 10;
 const RED = "#e2694f";
+const VERDICT = { won: "Fine, you win this one.", lost: "Ha! Come back when you know more." };
+/** How long his comeback shows before the opponent answers: the next myth, or the final line. */
+const REPLY_DELAY = 1200;
+/** How long the final line stays after the duel closes. */
+const LAST_WORD = 2000;
 const TEXT: Phaser.Types.GameObjects.Text.TextStyle = {
   fontFamily: '"Press Start 2P"',
   fontSize: "8px",
@@ -34,7 +28,10 @@ const TEXT: Phaser.Types.GameObjects.Text.TextStyle = {
 };
 
 class Office extends Phaser.Scene {
-  hero!: Phaser.GameObjects.Image;
+  hero!: Phaser.GameObjects.Sprite;
+  colleague!: Phaser.GameObjects.Sprite;
+  ceo!: Phaser.GameObjects.Sprite;
+  speech!: Speech;
   duel: Myth | null = null;
   highlight = 0;
   answered = false;
@@ -47,7 +44,6 @@ class Office extends Phaser.Scene {
   private round = 0;
   private scoreText!: Phaser.GameObjects.Text;
   private panel!: Phaser.GameObjects.Container;
-  private mythText!: Phaser.GameObjects.Text;
   private comebackTexts!: Phaser.GameObjects.Text[];
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
 
@@ -61,24 +57,19 @@ class Office extends Phaser.Scene {
     bakeCeo(this);
     bakeBuilding(this);
     this.add.image(0, 0, "building").setOrigin(0);
-    this.add.image(COLLEAGUE_X, FLOOR_Y + 4, "colleague").setOrigin(0.5, 1);
-    this.add.image(CEO_X, FLOOR_Y + 4, "ceo").setOrigin(0.5, 1);
-    this.hero = this.add.image(WIDTH / 2, FLOOR_Y + 4, "hero").setOrigin(0.5, 1);
+    this.colleague = addCharacter(this, "colleague", COLLEAGUE_X);
+    this.ceo = addCharacter(this, "ceo", CEO_X);
+    this.hero = addCharacter(this, "hero", WIDTH / 2);
+    this.anims.create({
+      key: "walk",
+      frames: HERO_WALK.map((frame) => ({ key: "hero", frame })),
+      frameRate: 8,
+      repeat: -1,
+    });
     this.cameras.main.setBounds(0, 0, WORLD_WIDTH, HEIGHT).startFollow(this.hero, true);
     this.cursors = this.input.keyboard!.createCursorKeys();
 
-    this.mythText = this.add
-      .text(WIDTH / 2, 104, "", {
-        ...TEXT,
-        color: TEAL[0],
-        align: "center",
-        wordWrap: { width: WIDTH - 16 },
-      })
-      .setOrigin(0.5, 1)
-      .setStroke(NIGHT, 4)
-      .setScrollFactor(0)
-      .setVisible(false);
-    crisp(this.mythText);
+    this.speech = new Speech(this, TEXT);
     this.scoreText = crisp(
       this.add
         .text(WIDTH / 2, 4, "", TEXT)
@@ -110,10 +101,11 @@ class Office extends Phaser.Scene {
   }
 
   private ask() {
-    const myth = MYTHS[this.round % MYTHS.length];
+    const myths = this.boss ? CEO_MYTHS : MYTHS;
+    const myth = myths[this.round % myths.length];
     this.duel = myth;
     this.answered = false;
-    this.mythText.setText(myth.myth);
+    this.speech.say(this.opponent, myth.myth);
     this.comebackTexts.forEach((text, line) => {
       const comeback = myth.comebacks[line];
       text.setText((this.score.learned.includes(comeback) ? "*" : " ") + comeback).setColor(SAND);
@@ -128,8 +120,19 @@ class Office extends Phaser.Scene {
     this.comebackTexts[this.highlight].setColor(RED);
     this.comebackTexts[myth.right].setColor(AMBER);
     this.showScore();
-    if (this.outcome === "won") this.mythText.setText("Fine, you win this one.");
-    if (this.outcome === "lost") this.mythText.setText("Ha! Come back when you know more.");
+    this.speech.say(this.hero, myth.comebacks[this.highlight]);
+    this.speech.after(REPLY_DELAY, () => this.respond());
+  }
+
+  /** The opponent answers his comeback: with the next myth, or by ending the duel. Space after a comeback hurries it. */
+  private respond() {
+    if (this.outcome) return this.end(this.outcome);
+    this.round++;
+    this.ask();
+  }
+
+  private get opponent() {
+    return this.boss ? this.ceo : this.colleague;
   }
 
   private showScore() {
@@ -147,25 +150,21 @@ class Office extends Phaser.Scene {
     if (this.won) return;
     if (this.locked) {
       this.locked = false;
-      this.mythText.setVisible(false);
+      this.speech.hush();
     } else if (!this.duel) this.approach();
-    else if (!this.answered) return;
-    else if (this.outcome) this.close(this.outcome === "won");
-    else {
-      this.round++;
-      this.ask();
-    }
+    else if (this.answered) this.speech.hurry();
   }
 
   /** Space outside a duel: whoever stands in range duels, the CEO only once the colleague is beaten. */
   private approach() {
     const boss = Math.abs(this.hero.x - CEO_X) <= TALK_RANGE;
     if (!boss && Math.abs(this.hero.x - COLLEAGUE_X) > TALK_RANGE) return;
-    this.mythText.setVisible(true);
+    // update() stops at a duel or the brush-off, so he would keep stepping on the spot.
+    idle(this.hero);
     if (boss && !this.beaten) {
       this.locked = true;
       // TODO(Jens): the CEO's brush-off, at most 38 letters.
-      this.mythText.setText("Beat my people first.");
+      this.speech.say(this.ceo, "Beat my people first.");
       return;
     }
     this.boss = boss;
@@ -176,24 +175,27 @@ class Office extends Phaser.Scene {
     this.ask();
   }
 
-  private close(won: boolean) {
+  /** The duel closes: the opponent's final line stays above them for a moment, or beating the CEO wins the game. */
+  private end(outcome: keyof typeof VERDICT) {
     this.duel = null;
     this.panel.setVisible(false);
-    this.mythText.setVisible(false);
-    if (!won) return;
-    if (!this.boss) {
-      this.beaten = true;
+    if (outcome === "won" && !this.boss) this.beaten = true;
+    if (outcome === "lost" || !this.boss) {
+      this.speech.say(this.opponent, VERDICT[outcome]);
+      this.speech.after(LAST_WORD, () => this.speech.hush());
       return;
     }
     this.won = true;
     this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b1118, 0.85).setOrigin(0).setScrollFactor(0);
     // TODO(Jens): the win line, at most 38 letters to a line.
-    this.children.bringToTop(this.mythText.setText("You leave as a consultant.").setVisible(true));
+    this.speech.say(null, "You leave as a consultant.");
+    this.children.bringToTop(this.speech.line);
   }
 
   update(_time: number, delta: number) {
     if (this.duel || this.locked || this.won) return;
     const direction = Number(this.cursors.right.isDown) - Number(this.cursors.left.isDown);
+    this.hero.play(direction ? "walk" : "hero-idle", true);
     if (direction === 0) return;
     const x = this.hero.x + (direction * SPEED * delta) / 1000;
     this.hero.x = Phaser.Math.Clamp(x, HALF_HERO, WORLD_WIDTH - HALF_HERO);

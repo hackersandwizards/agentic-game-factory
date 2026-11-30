@@ -1,5 +1,5 @@
 import type Phaser from "phaser";
-import { bake } from "./bake";
+import { bake, poses } from "./bake";
 
 const LEGEND: Record<string, string> = {
   h: "#1a1410", // hair
@@ -68,5 +68,5 @@ const COLLEAGUE = [
   "........BBBBBBB.BBBBBBB.........",
 ];
 
-/** Draws the colleague into the texture "colleague". They face left, towards the open space. */
-export const bakeColleague = (scene: Phaser.Scene) => bake(scene, "colleague", COLLEAGUE, LEGEND);
+/** Draws the colleague into the texture "colleague", in the frames of `poses`. They face left, towards the open space. */
+export const bakeColleague = (scene: Phaser.Scene) => bake(scene, "colleague", poses(COLLEAGUE), LEGEND);

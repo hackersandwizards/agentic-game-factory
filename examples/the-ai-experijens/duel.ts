@@ -49,6 +49,40 @@ export const MYTHS: Myth[] = [
   },
 ];
 
+// TODO(Jens): placeholders. The CEO's hype: each right comeback is one the colleague's myths teach.
+export const CEO_MYTHS: Myth[] = [
+  {
+    myth: "Our new AI is never wrong. I asked it myself.",
+    comebacks: [
+      "It never lies. It read the internet.",
+      "Only on Mondays, to be fair.",
+      "Then check it, like any colleague.",
+      "Same goes for the canteen menu.",
+    ],
+    right: 2,
+  },
+  {
+    myth: "The AI does everyone's job now. Fire them all.",
+    comebacks: [
+      "It takes tasks, not whole jobs.",
+      "No, robots are far too lazy.",
+      "Good. I wanted Fridays off anyway.",
+      "Yours first, if you keep saying that.",
+    ],
+    right: 0,
+  },
+  {
+    myth: "It's only autocomplete, so the budget is zero.",
+    comebacks: [
+      "It's magic. Nobody knows how.",
+      "True. Let's go back to fax machines.",
+      "So do you, and you still got hired.",
+      "Guessing well is called a skill.",
+    ],
+    right: 3,
+  },
+];
+
 /** Counts one exchange into `score`: `pick` is the index of the comeback the player chose for `myth`. */
 export function judge(myth: Myth, pick: number, score: Score): void {
   if (pick === myth.right) {

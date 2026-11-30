@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
-import { bake } from "./bake";
+import { bake, poses } from "./bake";
+import { STEPS } from "./walk";
 
 // Change the rows to redraw him, the legend to recolour him.
 const LEGEND: Record<string, string> = {
@@ -72,5 +73,14 @@ const HERO = [
   ".........BBBBBBB.BBBBBBB........",
 ];
 
+/** The walk in frames of the texture "hero": after the frames of `poses` come his two steps. */
+export const HERO_WALK = [4, 0, 5, 0];
+
 /** Draws the hero into the texture "hero". He faces right. */
-export const bakeHero = (scene: Phaser.Scene) => bake(scene, "hero", HERO, LEGEND);
+export const bakeHero = (scene: Phaser.Scene) =>
+  bake(
+    scene,
+    "hero",
+    [...poses(HERO), ...STEPS.map((feet) => [...HERO.slice(0, -feet.length), ...feet])],
+    LEGEND,
+  );

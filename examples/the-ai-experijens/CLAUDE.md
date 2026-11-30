@@ -16,14 +16,18 @@ Decisions the next session needs, one line each.
 - Playwright plays the built game: run `bun run build` before a single spec, or the test sees the old `dist/`.
 - The colleague is the texture `colleague`, 32x48, facing left, at `COLLEAGUE_X` 280 beside a desk; Space within `TALK_RANGE` 40 px opens the duel.
 - Tests read the open myth as `office.duel` (`{ myth, comebacks, right }`, or `null`), the chosen line as `office.highlight`, the count as `office.score` (`{ you, them, learned }`), `office.answered` and `office.outcome` (`"won"`, `"lost"` or `null`); the hero stands still while a duel is open.
-- A duel: Return locks in a pick and shows it counted (the right comeback amber, a wrong pick red), Space does nothing until then and afterwards asks the next myth; `WIN_POINTS` 3 end it, and Space closes it. Talking again starts at 0:0 with the learned list kept.
-- The CEO is the texture `ceo`, 32x48, facing left, at `CEO_X` 440 by the bar. Space in his range before the colleague is beaten shows his brush-off (`office.locked` true, hero still) and Space again closes it; after, he duels with the same `MYTHS` until quest 8.
+- A duel: Return locks in a pick and shows it counted (the right comeback amber, a wrong pick red), Space does nothing until then; `REPLY_DELAY` 1.2 s later the next myth comes by itself, or, once `WIN_POINTS` 3 end it, the duel closes by itself and the opponent's final line stays `LAST_WORD` 2 s; Space after a comeback hurries that reply. Talking again starts at 0:0 with the learned list kept.
+- The CEO is the texture `ceo`, 32x48, facing left, at `CEO_X` 440 by the bar. Space in his range before the colleague is beaten shows his brush-off (`office.locked` true, hero still) and Space again closes it; after, he duels with `CEO_MYTHS`.
 - Winning the CEO's duel and closing it sets `office.won`: a dimmed screen with one line, no key does anything, a reload starts over.
-- The myth, the brush-off and the win line are one text, `mythText`, fixed to the screen outside the panel.
+- One line speaks at a time, `office.speech.line`, through `Speech.say()` in `cast.ts`: above its speaker's head in their colour (hero cap pink, colleague teal, CEO amber), pushed inside the screen, while their talk animation runs a cycle per 8 letters; the win line is the narrator, mid-screen in sand.
+- Sprites with frames: `bake` takes a list of grids and names each frame by its index. `poses(grid)` in `bake.ts` gives every character the same four from one drawing: 0 still, 1 talking (the row under the "mmm" mouth opens), 2 breathing out (everything above the belt, row 34, 1 px lower), 3 blinking (`o` and `e` turn to `S`). A new character needs only its grid.
+- Every character idles (still, breath out, still, breath out, blink) at their own pace, and speaks in their own colour: both in `CAST` in `cast.ts`, which also holds `addCharacter` and `idle`.
+- His walk is `HERO_WALK` [4, 0, 5, 0]: frames 4 and 5 swap his feet for `STEPS` in `walk.ts`, legs straight since his body faces the viewer, one foot lifted 2 px and swung 1 px forward. Legs that spread outward read as a jumping jack.
+- The colleague asks `MYTHS`, the CEO `CEO_MYTHS`: his own lines, each answered by a comeback the colleague's myths teach (`duel.test.ts` checks both).
 - Myths come in a fixed round, `MYTHS` in order and then from the start again; comebacks keep their written order.
 - The scoring rule is `judge` in `duel.ts`, tested without a browser in `duel.test.ts` (`bun run test`).
 - A comeback line starts at x 0 with one letter before the 38: `*` marks a learned comeback.
-- The comebacks show in a panel over the bottom 44 px (`PANEL_Y` 136), fixed to the screen and visible only during a duel; the myth shows above the heads.
+- The comebacks show in a panel over the bottom 44 px (`PANEL_Y` 136), fixed to the screen and visible only during a duel; the spoken line shows above the heads.
 - Text is Press Start 2P at 8 px through `crisp()`, 38 letters to a line: a comeback is one line, a myth two. Nothing checks the length until quest 8's data test.
 - A key that acts once per press (Space, up, down) goes through `onKey`, never `JustDown` in `update()`, which loses a press shorter than a frame.
 - `MYTHS` in `duel.ts` holds three placeholders until Jens writes the myths.
