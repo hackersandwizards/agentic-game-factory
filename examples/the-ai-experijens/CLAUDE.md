@@ -24,3 +24,5 @@ Decisions the next session needs, one line each.
 - Text is Press Start 2P at 8 px through `crisp()`, 38 letters to a line: a comeback is one line, a myth two. Nothing checks the length until quest 8's data test.
 - A key that acts once per press (Space, up, down) goes through `onKey`, never `JustDown` in `update()`, which loses a press shorter than a frame.
 - `MYTHS` in `duel.ts` holds three placeholders until Jens writes the myths.
+- The game is public at `https://jensblond.github.io/agentic-game-factory/examples/the-ai-experijens/`: `origin` is the fork `jensblond/agentic-game-factory`, and `git push origin the-ai-experijens:main` publishes through `pages.yml`; a push to the branch alone does not.
+- `cover.webp` is the tile on the games list: retake it with the playtest script's `--cover` after the look changes (quest 9).
