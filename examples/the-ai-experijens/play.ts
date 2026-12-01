@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { STAFF } from "./staff";
 
 export const view = (page: Page) =>
   page.evaluate(() => {
@@ -25,6 +26,7 @@ export const view = (page: Page) =>
       won: boolean;
       floor: number;
       liftOpen: boolean;
+      scorecard: { rate: { text: string }; verdict: { text: string } | null };
     };
     const bounds = office.speech.line.getBounds();
     return {
@@ -55,6 +57,8 @@ export const view = (page: Page) =>
       chat: office.chat !== null,
       branch: office.branch,
       said: office.speech.line.text,
+      rate: office.scorecard.rate.text,
+      verdict: office.scorecard.verdict?.text,
     };
   });
 
@@ -136,6 +140,30 @@ export const winDuel = async (page: Page) => {
     await pick(page, false);
   }
   await closed(page);
+};
+
+/** Loses the duel with whoever stands in talking range, with three wrong picks, and closes it. */
+export const loseDuel = async (page: Page) => {
+  for (let point = 0; point < 3; point++) {
+    await next(page);
+    await pick(page, true);
+  }
+  await closed(page);
+};
+
+/** Beats everyone, floor by floor and each boss last, riding up between floors, until the game is won. */
+export const beatEveryone = async (page: Page) => {
+  for (const [floor, posts] of STAFF.entries()) {
+    for (const post of posts) {
+      await walkTo(page, post.x);
+      await winDuel(page);
+    }
+    if (floor === STAFF.length - 1) break;
+    await walkToLift(page);
+    await page.keyboard.press("ArrowUp");
+    await expect.poll(async () => (await view(page)).floor).toBe(floor + 2);
+  }
+  await expect.poll(async () => (await view(page)).won).toBe(true);
 };
 
 /** Opens the game and waits until he stands at his start. */

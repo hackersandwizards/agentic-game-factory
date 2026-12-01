@@ -128,6 +128,18 @@ test("the narrator ends a lost and a won duel on different headlines", async ({ 
   expect(won).not.toBe(lost);
 });
 
+test("the live score shows the share of right picks from the first pick on", async ({ page }) => {
+  expect((await view(page)).rate).toBe("");
+  await walkToColleague(page);
+  await next(page);
+  expect((await view(page)).rate).toBe("");
+  await pick(page, false);
+  expect((await view(page)).rate).toBe("Score 100%");
+  await next(page);
+  await pick(page, true);
+  expect((await view(page)).rate).toBe("Score 50%");
+});
+
 test("a lost duel leaves the VP locked", async ({ page }) => {
   await walkToColleague(page);
   for (let point = 0; point < 3; point++) {

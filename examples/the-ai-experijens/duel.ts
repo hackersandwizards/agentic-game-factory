@@ -23,14 +23,19 @@ export interface Score {
   them: number;
   /** The right comebacks a wrong pick showed, each once. */
   learned: string[];
+  /** Over the whole game, never reset: the right picks among all picks locked in. */
+  right: number;
+  picks: number;
 }
 
 const WIN_POINTS = 3;
 
 /** Counts one exchange into `score`: `pick` is the index of the comeback the player chose for `myth`. */
 export function judge(myth: Myth, pick: number, score: Score): void {
+  score.picks++;
   if (pick === myth.right) {
     score.you++;
+    score.right++;
     return;
   }
   score.them++;
@@ -42,3 +47,13 @@ export function outcome(score: Score): "won" | "lost" | null {
   if (score.you >= WIN_POINTS) return "won";
   return score.them >= WIN_POINTS ? "lost" : null;
 }
+
+/** The share of right picks in percent, rounded down so that only a game without a mistake shows 100; `null` before the first pick. */
+export function percent({ right, picks }: Score): number | null {
+  return picks ? Math.floor((right * 100) / picks) : null;
+}
+
+/** The certificate is passed with more than this percent. */
+const PASS_MARK = 80;
+
+export const passed = (score: Score) => (percent(score) ?? 0) > PASS_MARK;

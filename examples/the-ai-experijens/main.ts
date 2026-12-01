@@ -10,12 +10,12 @@ import { onKey } from "./keys";
 import { Panel } from "./panel";
 import { bakePeople } from "./people";
 import { STAFF, type Post } from "./staff";
-import { AMBER, DUSK, FLOOR_COUNT, floorTop, HEIGHT, SAND, WIDTH, WORLD_WIDTH } from "./place";
+import { AMBER, DUSK, FLOOR_COUNT, floorTop, HEIGHT, RED, SAND, WIDTH, WORLD_WIDTH } from "./place";
+import { Scorecard } from "./scorecard";
 
 const SPEED = 60;
 const HALF_HERO = 16;
 const TALK_RANGE = 40;
-const RED = "#e2694f";
 const VERDICT = { won: "Fine, you win this one.", lost: "Ha! Come back when you know more." };
 /** How long his comeback shows before the opponent answers: the next myth, or the final line. */
 const REPLY_DELAY = 1200;
@@ -45,7 +45,7 @@ class Office extends Phaser.Scene {
   speech!: Speech;
   duel: Myth | null = null;
   answered = false;
-  readonly score: Score = { you: 0, them: 0, learned: [] };
+  readonly score: Score = { you: 0, them: 0, learned: [], right: 0, picks: 0 };
   /** The floor he is on, 0 the lowest. */
   floor = 0;
   /** A boss's brush-off shows: a colleague on their floor is not beaten yet. */
@@ -63,6 +63,7 @@ class Office extends Phaser.Scene {
   private met: Person | null = null;
   private round = 0;
   private panel!: Panel;
+  scorecard!: Scorecard;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
 
   constructor() {
@@ -89,6 +90,7 @@ class Office extends Phaser.Scene {
 
     this.speech = new Speech(this, TEXT);
     this.panel = new Panel(this, TEXT);
+    this.scorecard = new Scorecard(this, TEXT);
     onKey(this, "keydown-SPACE", () => this.talk());
     onKey(this, "keydown-ENTER", () => {
       if (!this.choosing) return;
@@ -154,6 +156,7 @@ class Office extends Phaser.Scene {
 
   private answer(myth: Myth) {
     judge(myth, this.highlight, this.score);
+    this.scorecard.count(this.score);
     this.answered = true;
     this.panel.colour(this.highlight, RED);
     this.panel.colour(myth.right, AMBER);
@@ -261,10 +264,8 @@ class Office extends Phaser.Scene {
       return;
     }
     this.won = true;
-    this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b1118, 0.85).setOrigin(0).setScrollFactor(0);
-    // TODO(Jens): the win line, at most 38 letters to a line.
-    this.speech.say(null, "You leave as a consultant.");
-    this.children.bringToTop(this.speech.line);
+    this.speech.hush();
+    this.scorecard.certify(this.score);
   }
 
   update(_time: number, delta: number) {

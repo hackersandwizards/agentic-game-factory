@@ -18,6 +18,7 @@ export const LAMP_Y = 30;
 export const NIGHT = "#0b1118";
 export const SAND = "#d9b382";
 export const AMBER = "#f59e0b";
+export const RED = "#e2694f";
 export const BRICK = "#8b3a2e";
 export const DUSK = "#1f2a44";
 export const TEAL = ["#5cc4bb", "#2fa39a", "#237a73"];

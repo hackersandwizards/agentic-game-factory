@@ -33,6 +33,7 @@ test("autopilot: everyone opens their own chat, each boss only after their floor
     await expect.poll(async () => (await view(page)).floor).toBe(floor + 2);
   }
   await expect.poll(async () => (await view(page)).won).toBe(true);
+  expect((await view(page)).verdict).toBe("PASSED");
   expect(await pushRight(page)).toBe(0);
   await page.keyboard.press("Space");
   await page.waitForTimeout(200);
