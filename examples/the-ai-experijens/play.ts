@@ -176,9 +176,38 @@ export const beatEveryone = async (page: Page) => {
   await expect.poll(async () => (await view(page)).won).toBe(true);
 };
 
-/** Opens the game, with `seed` fixing the order of myths and comebacks, and waits until he stands at his start. */
-export const start = async (page: Page, seed?: number) => {
+type Scenes = { game?: { scene: { getScene(key: string): unknown; isActive(key: string): boolean } } };
+
+/** Waits until scene `key` runs: `isActive` turns true once its create() has run, so its parts exist. */
+export const running = (page: Page, key: "title" | "office") =>
+  page.waitForFunction((key) => (window as unknown as Scenes).game?.scene.isActive(key), key);
+
+/** The title's lines: its name, and this browser's best, `null` while none is kept. */
+export const titleView = (page: Page) =>
+  page.evaluate(() => {
+    type Line = { text: string; visible: boolean };
+    const { name, best } = (window as unknown as Scenes).game!.scene.getScene("title") as {
+      name: Line;
+      best: Line;
+    };
+    return { name: name.text, best: best.visible ? best.text : null };
+  });
+
+/** Opens the game, with `seed` fixing the order of myths and comebacks, and waits for the title. */
+export const open = async (page: Page, seed?: number) => {
   await page.goto(`/examples/the-ai-experijens/${seed === undefined ? "" : `?seed=${seed}`}`);
-  await page.waitForFunction(() => "game" in window);
+  await running(page, "title");
+};
+
+/** Presses Space on the title and waits until he stands at his start. */
+export const enter = async (page: Page) => {
+  await page.keyboard.press("Space");
+  await running(page, "office");
   await expect.poll(async () => (await view(page)).heroX).toBe(160);
+};
+
+/** Opens the game and enters it from the title. */
+export const start = async (page: Page, seed?: number) => {
+  await open(page, seed);
+  await enter(page);
 };

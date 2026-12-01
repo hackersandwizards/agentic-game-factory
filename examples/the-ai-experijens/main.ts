@@ -11,8 +11,10 @@ import { addStaff, type Person } from "./roster";
 import { Panel } from "./panel";
 import { bakePeople } from "./people";
 import { STAFF, type Post } from "./staff";
-import { AMBER, DUSK, FLOOR_COUNT, floorTop, HEIGHT, RED, SAND, SPLIT_X, WIDTH, WORLD_WIDTH } from "./place";
+import { AMBER, DUSK, FLOOR_COUNT, floorTop, HEIGHT, RED, SPLIT_X, WIDTH, WORLD_WIDTH } from "./place";
 import { Scorecard } from "./scorecard";
+import { TEXT } from "./text";
+import { Title } from "./title";
 import { jukebox, music, sfx, toggleMute } from "./sound";
 
 const SPEED = 60;
@@ -28,12 +30,6 @@ const HEADLINE = { won: "GO-TO GUY FLATTENS OFFICE HYPE!", lost: "AI GURU STUMPE
 const HEADLINE_TIME = 2500;
 // TODO(Jens): his line at the closed elevator, at most 38 letters.
 const LIFT_CLOSED = "Closed. My boss here comes first.";
-
-const TEXT: Phaser.Types.GameObjects.Text.TextStyle = {
-  fontFamily: '"Press Start 2P"',
-  fontSize: "8px",
-  color: SAND,
-};
 
 class Office extends Phaser.Scene {
   hero!: Phaser.GameObjects.Sprite;
@@ -181,7 +177,8 @@ class Office extends Phaser.Scene {
   }
 
   private talk() {
-    if (this.won) return;
+    // A reload starts a fresh game on the title, which shows the new best.
+    if (this.won) return location.reload();
     if (this.locked) {
       this.locked = false;
       this.speech.hush();
@@ -288,7 +285,7 @@ const game = new Phaser.Game({
   pixelArt: true,
   backgroundColor: DUSK,
   scale: { mode: Phaser.Scale.NONE, zoom: Phaser.Scale.MAX_ZOOM, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: Office,
+  scene: [Title, Office],
 });
 addEventListener("resize", () => game.scale.setMaxZoom());
 // On window so the tests can read game state.

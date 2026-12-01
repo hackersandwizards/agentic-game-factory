@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { keepBest } from "./best";
+import { bestLine, keepBest } from "./best";
 import { passed, percent, rank, type Score } from "./duel";
 import { AMBER, HEIGHT, NIGHT, RED, SAND, TEAL, WIDTH } from "./place";
 import { crisp } from "./text";
@@ -49,9 +49,10 @@ export class Scorecard {
       [CERTIFICATE[1], SAND],
       [rank(scored).toUpperCase(), AMBER],
       [`Score ${scored}%`, SAND],
-      [`Best ${best}%, ${rank(best)}`, SAND],
+      [bestLine(best), SAND],
       ["More than 80% passes.", SAND],
       [ok ? "PASSED" : "NOT PASSED", ok ? TEAL[0] : RED],
+      ["Space: back to the title", SAND],
     ];
     scene.add
       .rectangle(WIDTH / 2, HEIGHT / 2, WIDTH - 16, lines.length * LINE_HEIGHT + 16, 0x1f2a44)

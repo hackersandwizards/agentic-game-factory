@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { start } from "./play";
 
 // Frame-time probe for this page, after tests/perf.spec.ts, whose header says what it measures and why. The hero
 // walks from the open space into the kitchen, so the whole ground floor scrolls past. Phaser's work, from its prestep to its
@@ -45,8 +46,7 @@ const percentile = (values: number[], p: number) =>
   [...values].sort((a, b) => a - b)[Math.floor(values.length * p)];
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/examples/the-ai-experijens/");
-  await page.waitForFunction(() => "game" in window);
+  await start(page);
 });
 
 test("the building scrolls past within the frame budget", async ({ page }) => {

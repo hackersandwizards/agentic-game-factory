@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { start } from "./play";
 
 const view = (page: Page) =>
   page.evaluate(() => {
@@ -11,9 +12,8 @@ const view = (page: Page) =>
   });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/examples/the-ai-experijens/");
-  await page.waitForFunction(() => "game" in window);
-  await expect.poll(() => view(page)).toMatchObject({ heroX: 160, scrollX: 0 });
+  await start(page);
+  await expect.poll(async () => (await view(page)).scrollX).toBe(0);
 });
 
 test("the arrow keys walk the hero right and left", async ({ page }) => {

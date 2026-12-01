@@ -1,4 +1,12 @@
 import type Phaser from "phaser";
+import { SAND } from "./place";
+
+/** Every line in the game: Press Start 2P at 8 px, 38 letters to the 320 px canvas. */
+export const TEXT: Phaser.Types.GameObjects.Text.TextStyle = {
+  fontFamily: '"Press Start 2P"',
+  fontSize: "8px",
+  color: SAND,
+};
 
 /**
  * Keeps a text 1-bit: the browser antialiases even a pixel font, which reads soft once the canvas is scaled up.

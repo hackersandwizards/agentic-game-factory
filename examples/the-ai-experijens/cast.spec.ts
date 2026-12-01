@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CHATS } from "./chat";
-import { certificate, pushRight, start, view, walkTo, walkToLift, winDuel } from "./play";
+import { certificate, pushRight, running, start, titleView, view, walkTo, walkToLift, winDuel } from "./play";
 import { STAFF } from "./staff";
 
 const SEED = 1;
@@ -20,7 +20,7 @@ test("the same seed replays the same order of myths and comebacks", async ({ pag
   expect(await order(page)).toBe(first);
 });
 
-test("autopilot: everyone opens their own chat, each boss only after their floor, and beating them all wins", async ({
+test("autopilot: everyone opens their own chat, each boss only after their floor, and beating them all wins and Space returns to the title", async ({
   page,
 }) => {
   // Twelve duels with a chat each, three floors of walking.
@@ -54,7 +54,8 @@ test("autopilot: everyone opens their own chat, each boss only after their floor
     best: "Best 100%, AI Consultant",
   });
   expect(await pushRight(page)).toBe(0);
-  await page.keyboard.press("Space");
-  await page.waitForTimeout(200);
-  expect((await view(page)).myth).toBeNull();
+  // Space reloads the page, so the title reads the best back from storage.
+  await Promise.all([page.waitForEvent("load"), page.keyboard.press("Space")]);
+  await running(page, "title");
+  expect((await titleView(page)).best).toBe("Best 100%, AI Consultant");
 });
