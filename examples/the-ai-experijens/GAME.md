@@ -40,12 +40,9 @@ A side view, as in the adventure games of the early nineties: you walk left and 
 
 ## Not in v1
 
-- An inventory, and items to combine.
 - Save games.
-- Touch controls.
 - An online leaderboard, or anything that needs a server or an account.
 - Real names of colleagues.
-- Settings.
 
 ## Quests
 
@@ -68,3 +65,6 @@ A side view, as in the adventure games of the early nineties: you walk left and 
 - [x] 17. Sound and music, made in code on one AudioContext as `examples/present/systems/sound.ts` does, no audio files: a tick per step, a click when the highlight moves, a rising chime for a right pick, a low buzz for a wrong one, a jingle for a won duel, and a quiet loop that changes from the office to the bar. M mutes, and the mute survives a reload. Done when: a test reads the last sound after a right and after a wrong pick, and reads muted after M and a reload. Habit: The agent checks its own work. The agent cannot hear, so an analyser on the speakers stood in for an ear: it showed music, a louder pick and near silence under M, and its reading of the last sound caught a tick on his talking mouth that the green test missed, since that test read the sound right after the pick.
 - [x] 18. Random myth order: each run shuffles every person's myths and the order of the four comebacks, so a second game is not a memory test; the learned list and the boss rule stay as they are. Done when: a test over `duel.ts` finds the same myths in another order for two different seeds, and the autopilot still wins with a fixed seed. Habit: Autopilot. Breaking the shuffle so `right` pointed at the wrong comeback left the autopilot green, since it reads the answer from the same data the game judges by: only the unit test, which compares comebacks by text, went red, so an autopilot guards that the game can be won, never that its answers are right.
 - [x] 19. Title screen: before the office, the game's name, the controls and the best rank from `localStorage`; Space starts the game, and winning returns to the title. Done when: a test reads the title, presses Space, reads the hero on floor 1, and reads the best rank on the title after a reload. Habit: Test first. The new check at the end of the autopilot first went red on a read cut off by the page reload, not on the rule; only breaking the rule on purpose, so Space after the win did nothing, showed the test can fail for the reason it exists.
+- [ ] 20. Touch controls: on a touch screen, buttons over the bottom corners for left, right, up, down, talk and pick, so colleagues can play on a phone; a keyboard player never sees them. Done when: a test on a touch device taps right and reads a larger `x`, then taps talk next to Birte and taps pick to answer a myth.
+- [ ] 21. Settings: on the title screen, up and down choose a setting and left and right change it: text speed (slow, normal, fast, setting the reply delay) and music volume (off, low, high), kept in `localStorage` and read in `try`/`catch` with the defaults as the fallback. Done when: a test sets fast, reloads, reads fast on the title and a shorter reply delay in the duel.
+- [ ] 22. Inventory: one item per floor lies in a room (a coffee mug in the kitchen, a debug rubber duck in the dev lab, a cocktail umbrella in the bar), Space picks it up and it shows in a strip in the corner. In a duel, I uses an item once to strike out two wrong comebacks. Done when: a test picks up the mug, reads it in the inventory, uses it in a duel and reads two comebacks struck out and the mug gone.
