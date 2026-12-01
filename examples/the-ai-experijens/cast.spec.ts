@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { CHATS } from "./chat";
-import { pushRight, start, view, walkTo, walkToLift, winDuel } from "./play";
+import { certificate, pushRight, start, view, walkTo, walkToLift, winDuel } from "./play";
 import { STAFF } from "./staff";
 
 test.beforeEach(({ page }) => start(page));
@@ -33,7 +33,11 @@ test("autopilot: everyone opens their own chat, each boss only after their floor
     await expect.poll(async () => (await view(page)).floor).toBe(floor + 2);
   }
   await expect.poll(async () => (await view(page)).won).toBe(true);
-  expect((await view(page)).verdict).toBe("PASSED");
+  expect(await certificate(page)).toEqual({
+    verdict: "PASSED",
+    title: "AI CONSULTANT",
+    best: "Best 100%, AI Consultant",
+  });
   expect(await pushRight(page)).toBe(0);
   await page.keyboard.press("Space");
   await page.waitForTimeout(200);

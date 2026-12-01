@@ -57,3 +57,14 @@ export function percent({ right, picks }: Score): number | null {
 const PASS_MARK = 80;
 
 export const passed = (score: Score) => (percent(score) ?? 0) > PASS_MARK;
+
+/** His title on the certificate, by the lowest percent that earns it: only a game without a mistake makes him a consultant. */
+const RANKS: [number, string][] = [
+  [100, "AI Consultant"],
+  [81, "AI Lead"],
+  [61, "Prompt Engineer"],
+  [41, "Chatbot Whisperer"],
+  [0, "Prompt Intern"],
+];
+
+export const rank = (percent: number) => RANKS.find(([least]) => percent >= least)![1];

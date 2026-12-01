@@ -26,7 +26,7 @@ export const view = (page: Page) =>
       won: boolean;
       floor: number;
       liftOpen: boolean;
-      scorecard: { rate: { text: string }; verdict: { text: string } | null };
+      scorecard: { rate: { text: string } };
     };
     const bounds = office.speech.line.getBounds();
     return {
@@ -58,8 +58,18 @@ export const view = (page: Page) =>
       branch: office.branch,
       said: office.speech.line.text,
       rate: office.scorecard.rate.text,
-      verdict: office.scorecard.verdict?.text,
     };
+  });
+
+/** The certificate's lines tests read, each `undefined` until the game is won. */
+export const certificate = (page: Page) =>
+  page.evaluate(() => {
+    const { game } = window as unknown as { game: { scene: { getScene(key: string): unknown } } };
+    type Line = { text: string } | null;
+    const { scorecard } = game.scene.getScene("office") as {
+      scorecard: { title: Line; best: Line; verdict: Line };
+    };
+    return { title: scorecard.title?.text, best: scorecard.best?.text, verdict: scorecard.verdict?.text };
   });
 
 export const walk = async (page: Page, key: "ArrowLeft" | "ArrowRight", arrived: (x: number) => boolean) => {

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { judge, outcome, passed, percent, type Score } from "./duel";
+import { judge, outcome, passed, percent, rank, type Score } from "./duel";
 import { FLOORS } from "./myths";
 
 const [myth] = FLOORS[0].colleagues[0].myths;
@@ -41,4 +41,19 @@ test("the score is the share of right picks, rounded down, so only no mistakes s
 test("more than 80% passes, exactly 80% does not", () => {
   expect(passed({ ...fresh(), right: 37, picks: 45 })).toBe(true);
   expect(passed({ ...fresh(), right: 36, picks: 45 })).toBe(false);
+});
+
+test("the rank climbs with the score, and only 100% makes him a consultant", () => {
+  const ranks = [100, 99, 81, 80, 61, 60, 41, 40, 0].map(rank);
+  expect(ranks).toEqual([
+    "AI Consultant",
+    "AI Lead",
+    "AI Lead",
+    "Prompt Engineer",
+    "Prompt Engineer",
+    "Chatbot Whisperer",
+    "Chatbot Whisperer",
+    "Prompt Intern",
+    "Prompt Intern",
+  ]);
 });
