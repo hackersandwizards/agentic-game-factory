@@ -1,6 +1,6 @@
 import "@fontsource/press-start-2p/latin-400.css";
 import Phaser from "phaser";
-import { bakeBuilding } from "./building";
+import { addBuilding } from "./building";
 import { addCharacter, idle, Speech } from "./cast";
 import { CHATS, type Chat } from "./chat";
 import { bakeCeo } from "./ceo";
@@ -71,9 +71,7 @@ class Office extends Phaser.Scene {
     bakeHero(this);
     bakeColleague(this);
     for (const key of ["ceo", "vp", "cpto"]) bakeCeo(this, key);
-    bakeBuilding(this);
-    for (let floor = 0; floor < FLOOR_COUNT; floor++)
-      this.add.image(0, floorTop(floor), "building").setOrigin(0);
+    addBuilding(this);
     this.people = STAFF.flatMap((posts, floor) =>
       posts.map((post) => ({ post, floor, sprite: addCharacter(this, post.key, post.x, floor) })),
     );

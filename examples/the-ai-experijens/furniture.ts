@@ -1,12 +1,11 @@
 import {
   AMBER,
-  BAR_X,
+  SPLIT_X,
   BRICK,
   COLLEAGUE_X,
   DUSK,
   FLOOR_Y,
   LAMP_Y,
-  LAMPS,
   LIFT_X,
   LIT,
   NIGHT,
@@ -18,14 +17,17 @@ import {
   WOOD,
   hash,
   pick,
+  type Lamp,
   type Pen,
+  type Room,
 } from "./place";
+import { BLUE_BRICK, RED_BRICK, brickWall } from "./walls";
 
 const DESK_Y = 128;
 const BOTTLES = [AMBER, TEAL[1], BRICK, SAND, TEAL[0], "#34467a"];
 
 /** A desk 48 wide from `x`: a screen with lines of code, a mug, and drawers on the right. */
-function desk(pen: Pen, x: number) {
+export function desk(pen: Pen, x: number) {
   pen(NIGHT, x + 6, DESK_Y - 20, 22, 15);
   pen(TEAL[2], x + 8, DESK_Y - 18, 18, 11);
   for (let line = 0; line < 4; line++)
@@ -60,7 +62,7 @@ function whiteboard(pen: Pen, x: number) {
 }
 
 /** A plant in a clay pot, its middle at `x`: leaves fan out wider towards the top. */
-function plant(pen: Pen, x: number) {
+export function plant(pen: Pen, x: number) {
   for (let leaf = 0; leaf < 14; leaf++) {
     const y = 116 + leaf * 2;
     const reach = 11 - Math.floor(leaf / 2);
@@ -82,7 +84,7 @@ function plant(pen: Pen, x: number) {
 const DOOR_Y = 96;
 
 /** The elevator at the left end: two steel doors with a seam in a frame, and above them a lamp for each way. */
-function elevator(pen: Pen) {
+export function elevator(pen: Pen) {
   const x = LIFT_X - 13;
   pen(STEEL, x, DOOR_Y, 26, FLOOR_Y - DOOR_Y);
   pen("#6b717a", x + 2, DOOR_Y + 2, 22, FLOOR_Y - DOOR_Y - 2);
@@ -99,7 +101,7 @@ function elevator(pen: Pen) {
 
 /** The shelves behind the counter: two rows of bottles, no two neighbours alike. */
 function shelves(pen: Pen) {
-  const x = BAR_X + 68;
+  const x = SPLIT_X + 68;
   const w = 104;
   pen(WOOD[2], x - 2, 46, w + 4, 60);
   pen(NIGHT, x, 48, w, 56);
@@ -119,7 +121,7 @@ function shelves(pen: Pen) {
 
 /** The counter: a teal front in panels under a wooden top, a brass rail, two glasses and a tap. */
 function counter(pen: Pen) {
-  const x = BAR_X + 60;
+  const x = SPLIT_X + 60;
   const w = 120;
   pen(TEAL[1], x, 118, w, FLOOR_Y - 118);
   for (let panel = x + 3; panel < x + w; panel += 20) {
@@ -142,7 +144,7 @@ function counter(pen: Pen) {
 }
 
 /** A bar stool, its middle at `x`. */
-function stool(pen: Pen, x: number) {
+export function stool(pen: Pen, x: number) {
   pen(STEEL, x - 1, 131, 2, FLOOR_Y - 131);
   pen(STEEL, x - 5, 143, 10);
   pen(STEEL, x - 6, FLOOR_Y - 1, 12);
@@ -150,23 +152,43 @@ function stool(pen: Pen, x: number) {
   pen(LIT, x - 6, 128, 12);
 }
 
-/** Everything that stands in the two rooms. */
-export function furnish(pen: Pen) {
-  whiteboard(pen, 108);
-  desk(pen, 104);
-  desk(pen, COLLEAGUE_X + 20);
-  plant(pen, 56);
-  elevator(pen);
-  plant(pen, BAR_X + 222);
-  shelves(pen);
-  counter(pen);
-  stool(pen, BAR_X + 100);
-  stool(pen, BAR_X + 144);
-}
+/** Floor 1, left: desks under a whiteboard, the colleague's desk and a plant, lit by two lamps. */
+export const OPEN_SPACE: Room = {
+  wall: brickWall(RED_BRICK, [56, 216, 356]),
+  furnish(pen) {
+    whiteboard(pen, 108);
+    desk(pen, 104);
+    desk(pen, COLLEAGUE_X + 20);
+    plant(pen, 56);
+  },
+  lamps: [
+    { x: 136, power: 0.45 },
+    { x: 288, power: 0.45 },
+  ],
+  bright: 0.92,
+};
+
+/** Floor 3, right: the counter before its shelves, two stools and a plant, under three warm lamps. */
+export const BAR: Room = {
+  wall: brickWall(BLUE_BRICK),
+  furnish(pen) {
+    plant(pen, SPLIT_X + 222);
+    shelves(pen);
+    counter(pen);
+    stool(pen, SPLIT_X + 100);
+    stool(pen, SPLIT_X + 144);
+  },
+  lamps: [
+    { x: SPLIT_X + 40, power: 0.8 },
+    { x: SPLIT_X + 120, power: 0.9 },
+    { x: SPLIT_X + 200, power: 0.8 },
+  ],
+  bright: 0.74,
+};
 
 /** The pendant lamps: a cord from the ceiling, an amber shade that widens downwards and a bulb. */
-export function hangLamps(pen: Pen) {
-  for (const { x } of LAMPS) {
+export function hangLamps(pen: Pen, lamps: Lamp[]) {
+  for (const { x } of lamps) {
     pen(NIGHT, x, 8, 1, LAMP_Y - 16);
     for (let row = 0; row < 7; row++)
       pen(row < 2 ? "#b8730a" : AMBER, x - 3 - row, LAMP_Y - 8 + row, 7 + row * 2);
