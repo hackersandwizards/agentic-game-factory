@@ -5,13 +5,14 @@ import { addCharacter, idle, Speech } from "./cast";
 import { CHATS, type Chat } from "./chat";
 import { atLift, ride } from "./elevator";
 import { judge, outcome, type Myth, type Score } from "./duel";
-import { bakeHero, HERO_WALK } from "./hero";
+import { addHero, bakeHero } from "./hero";
 import { onKey } from "./keys";
 import { Panel } from "./panel";
 import { bakePeople } from "./people";
 import { STAFF, type Post } from "./staff";
-import { AMBER, DUSK, FLOOR_COUNT, floorTop, HEIGHT, RED, SAND, WIDTH, WORLD_WIDTH } from "./place";
+import { AMBER, DUSK, FLOOR_COUNT, floorTop, HEIGHT, RED, SAND, SPLIT_X, WIDTH, WORLD_WIDTH } from "./place";
 import { Scorecard } from "./scorecard";
+import { jukebox, music, sfx, toggleMute } from "./sound";
 
 const SPEED = 60;
 const HALF_HERO = 16;
@@ -64,6 +65,7 @@ class Office extends Phaser.Scene {
   private round = 0;
   private panel!: Panel;
   scorecard!: Scorecard;
+  readonly jukebox = jukebox;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
 
   constructor() {
@@ -78,13 +80,7 @@ class Office extends Phaser.Scene {
       posts.map((post) => ({ post, floor, sprite: addCharacter(this, post.key, post.x, floor) })),
     );
     this.colleague = this.people[0].sprite;
-    this.hero = addCharacter(this, "hero", WIDTH / 2);
-    this.anims.create({
-      key: "walk",
-      frames: HERO_WALK.map((frame) => ({ key: "hero", frame })),
-      frameRate: 8,
-      repeat: -1,
-    });
+    this.hero = addHero(this, WIDTH / 2);
     this.cameras.main.setBounds(0, floorTop(0), WORLD_WIDTH, HEIGHT).startFollow(this.hero, true);
     this.cursors = this.input.keyboard!.createCursorKeys();
 
@@ -103,6 +99,7 @@ class Office extends Phaser.Scene {
     onKey(this, "keydown-UP", () =>
       this.choosing ? this.moveHighlight(this.highlight - 1) : this.takeLift(1),
     );
+    onKey(this, "keydown-M", toggleMute);
   }
 
   /** The panel line he has chosen, read by the tests. */
@@ -156,6 +153,7 @@ class Office extends Phaser.Scene {
 
   private answer(myth: Myth) {
     judge(myth, this.highlight, this.score);
+    (this.highlight === myth.right ? sfx.right : sfx.wrong)();
     this.scorecard.count(this.score);
     this.answered = true;
     this.panel.colour(this.highlight, RED);
@@ -181,7 +179,10 @@ class Office extends Phaser.Scene {
   }
 
   private moveHighlight(to: number) {
-    if (this.choosing) this.panel.move(to);
+    if (!this.choosing) return;
+    const from = this.highlight;
+    this.panel.move(to);
+    if (this.highlight !== from) sfx.click();
   }
 
   private talk() {
@@ -254,7 +255,10 @@ class Office extends Phaser.Scene {
   private end(outcome: keyof typeof VERDICT) {
     this.duel = null;
     this.panel.hide();
-    if (outcome === "won") this.beaten.add(this.met!.post);
+    if (outcome === "won") {
+      this.beaten.add(this.met!.post);
+      sfx.jingle();
+    }
     if (outcome === "lost" || this.met!.floor < FLOOR_COUNT - 1 || !this.met!.post.boss) {
       this.speech.say(this.opponent, VERDICT[outcome]);
       this.speech.after(LAST_WORD, () => {
@@ -269,6 +273,7 @@ class Office extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
+    music(this.floor === FLOOR_COUNT - 1 && this.hero.x > SPLIT_X);
     if (this.busy) return;
     const direction = Number(this.cursors.right.isDown) - Number(this.cursors.left.isDown);
     this.hero.play(direction ? "walk" : "hero-idle", true);

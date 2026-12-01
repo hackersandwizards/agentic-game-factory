@@ -42,3 +42,5 @@ Decisions the next session needs, one line each.
 - Play the public page with the playtest script as page `/agentic-game-factory/examples/the-ai-experijens/` and `--url=https://jensblond.github.io/`: a path in `--url` is dropped by the page's leading slash.
 - Jens does not use CodeRabbit: a quest's code review is the quest skill's checklist over `git diff`.
 - `cover.webp` is the tile on the games list: retake it with the playtest script's `--cover` after the look changes.
+- Sound is code in `sound.ts` on one AudioContext, resumed by the first key press, no audio files: `sfx.step` (walk frames only: the talk and idle animations fire `animationupdate` too), `click` (a highlight move), `right`, `wrong`, `jingle` (a won duel). Tests read `office.jukebox` (`last`, `muted`): `office.sound` is Phaser's SoundManager.
+- Music is two tunes written for this game, `OFFICE` and `BAR` in `sound.ts`, notes in semitones from A4; `music()` in `update()` plays the bar's on the top floor right of `SPLIT_X`. M mutes everything, kept under `localStorage` key `the-ai-experijens-muted`.
