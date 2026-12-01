@@ -7,14 +7,16 @@ type Sprite = Phaser.GameObjects.Sprite;
 const LETTERS_PER_MOUTH = 8;
 /**
  * Each character: how long a still frame holds between breaths, their own pace so they never breathe in step, and
- * the colour of their lines: his cap, their sweater, the CEO's tie.
+ * the colour of their lines: his cap, their sweater, the CEO's tie; the VP's and the CPTO's are placeholders.
  */
 const CAST = {
   hero: { breath: 1300, voice: "#f4b6c8" },
   colleague: { breath: 1100, voice: TEAL[0] },
   ceo: { breath: 1700, voice: AMBER },
+  vp: { breath: 1500, voice: "#8fb8e8" },
+  cpto: { breath: 1250, voice: "#c9a0e8" },
 };
-type Character = keyof typeof CAST;
+export type Character = keyof typeof CAST;
 
 /** Ends whatever the character was doing: still, a breath out, still, a breath out, a blink, and over again. */
 export const idle = (sprite: Sprite) => sprite.chain().play(`${sprite.texture.key}-idle`);

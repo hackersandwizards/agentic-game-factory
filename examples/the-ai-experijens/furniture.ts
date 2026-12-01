@@ -7,6 +7,7 @@ import {
   FLOOR_Y,
   LAMP_Y,
   LAMPS,
+  LIFT_X,
   LIT,
   NIGHT,
   SAND,
@@ -78,6 +79,24 @@ function plant(pen: Pen, x: number) {
   pen(SHADE, x + 2, 143, 3, FLOOR_Y - 143);
 }
 
+const DOOR_Y = 96;
+
+/** The elevator at the left end: two steel doors with a seam in a frame, and above them a lamp for each way. */
+function elevator(pen: Pen) {
+  const x = LIFT_X - 13;
+  pen(STEEL, x, DOOR_Y, 26, FLOOR_Y - DOOR_Y);
+  pen("#6b717a", x + 2, DOOR_Y + 2, 22, FLOOR_Y - DOOR_Y - 2);
+  pen(NIGHT, LIFT_X, DOOR_Y + 2, 1, FLOOR_Y - DOOR_Y - 2);
+  for (let streak = 0; streak < 6; streak++)
+    pen(LIT, x + 4 + Math.floor(hash(x, streak) * 18), DOOR_Y + 6 + streak * 7, 1, 5);
+  pen(SHADE, x + 2, DOOR_Y + 2, 22, 2);
+  pen(NIGHT, x + 7, DOOR_Y - 9, 12, 7);
+  pen(AMBER, x + 9, DOOR_Y - 6, 3);
+  pen(AMBER, x + 10, DOOR_Y - 7, 1);
+  pen(AMBER, x + 14, DOOR_Y - 6, 3);
+  pen(AMBER, x + 15, DOOR_Y - 5, 1);
+}
+
 /** The shelves behind the counter: two rows of bottles, no two neighbours alike. */
 function shelves(pen: Pen) {
   const x = BAR_X + 68;
@@ -136,7 +155,8 @@ export function furnish(pen: Pen) {
   whiteboard(pen, 108);
   desk(pen, 104);
   desk(pen, COLLEAGUE_X + 20);
-  plant(pen, 20);
+  plant(pen, 56);
+  elevator(pen);
   plant(pen, BAR_X + 222);
   shelves(pen);
   counter(pen);

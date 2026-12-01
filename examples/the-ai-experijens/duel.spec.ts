@@ -9,6 +9,7 @@ import {
   walk,
   walkToBoss,
   walkToColleague,
+  walkToLift,
   winDuel,
 } from "./play";
 
@@ -122,7 +123,7 @@ test("three wrong comebacks lose the duel, teach three, and the duel starts agai
   expect(await view(page)).toMatchObject({ you: 0, them: 0, learned: 3, outcome: null });
 });
 
-test("a lost duel leaves the CEO locked", async ({ page }) => {
+test("a lost duel leaves the VP locked", async ({ page }) => {
   await walkToColleague(page);
   for (let point = 0; point < 3; point++) {
     await next(page);
@@ -135,9 +136,10 @@ test("a lost duel leaves the CEO locked", async ({ page }) => {
   await expect.poll(async () => (await view(page)).locked).toBe(true);
 });
 
-test("autopilot: the CEO is locked, then beating the colleague and the CEO wins the game", async ({
+test("autopilot: the VP is locked, then beating the colleague and a boss on each floor wins the game", async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   await walkToBoss(page);
   await page.keyboard.press("Space");
   await expect.poll(async () => (await view(page)).locked).toBe(true);
@@ -150,6 +152,14 @@ test("autopilot: the CEO is locked, then beating the colleague and the CEO wins 
   await winDuel(page);
   expect((await view(page)).won).toBe(false);
 
+  for (const floor of [2, 3]) {
+    await walkToBoss(page);
+    await winDuel(page);
+    expect((await view(page)).won).toBe(false);
+    await walkToLift(page);
+    await page.keyboard.press("ArrowUp");
+    await expect.poll(async () => (await view(page)).floor).toBe(floor);
+  }
   await walkToBoss(page);
   await winDuel(page);
   await expect.poll(async () => (await view(page)).won).toBe(true);

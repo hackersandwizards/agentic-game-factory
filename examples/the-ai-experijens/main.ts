@@ -5,35 +5,32 @@ import { addCharacter, idle, Speech } from "./cast";
 import { CHATS, type Chat } from "./chat";
 import { bakeCeo } from "./ceo";
 import { bakeColleague } from "./colleague";
+import { atLift, ride } from "./elevator";
 import { judge, outcome, type Myth, type Score } from "./duel";
 import { bakeHero, HERO_WALK } from "./hero";
 import { onKey } from "./keys";
-import { FLOORS } from "./myths";
 import { Panel } from "./panel";
-import {
-  AMBER,
-  CEO_X,
-  COLLEAGUE_X,
-  DUSK,
-  FLOOR_COUNT,
-  floorTop,
-  HEIGHT,
-  SAND,
-  WIDTH,
-  WORLD_WIDTH,
-} from "./place";
+import { STAFF, type Post } from "./staff";
+import { AMBER, DUSK, FLOOR_COUNT, floorTop, HEIGHT, SAND, WIDTH, WORLD_WIDTH } from "./place";
 
 const SPEED = 60;
 const HALF_HERO = 16;
 const TALK_RANGE = 40;
-const COLLEAGUE_MYTHS = FLOORS[0].colleagues[0].myths;
-const CEO_MYTHS = FLOORS[FLOORS.length - 1].boss.myths;
 const RED = "#e2694f";
 const VERDICT = { won: "Fine, you win this one.", lost: "Ha! Come back when you know more." };
 /** How long his comeback shows before the opponent answers: the next myth, or the final line. */
 const REPLY_DELAY = 1200;
 /** How long the final line stays after the duel closes. */
 const LAST_WORD = 2000;
+// TODO(Jens): his line at the closed elevator, at most 38 letters.
+const LIFT_CLOSED = "Closed. My boss here comes first.";
+
+/** Someone in the building who duels him, and the floor they stand on. */
+interface Person {
+  post: Post;
+  sprite: Phaser.GameObjects.Sprite;
+  floor: number;
+}
 const TEXT: Phaser.Types.GameObjects.Text.TextStyle = {
   fontFamily: '"Press Start 2P"',
   fontSize: "8px",
@@ -43,12 +40,13 @@ const TEXT: Phaser.Types.GameObjects.Text.TextStyle = {
 class Office extends Phaser.Scene {
   hero!: Phaser.GameObjects.Sprite;
   colleague!: Phaser.GameObjects.Sprite;
-  ceo!: Phaser.GameObjects.Sprite;
   speech!: Speech;
   duel: Myth | null = null;
   answered = false;
   readonly score: Score = { you: 0, them: 0, learned: [] };
-  /** The CEO's brush-off shows: the colleague is not beaten yet. */
+  /** The floor he is on, 0 the lowest. */
+  floor = 0;
+  /** A boss's brush-off shows: a colleague on their floor is not beaten yet. */
   locked = false;
   won = false;
   /** The talk before an opponent's first duel, `null` outside it. */
@@ -57,8 +55,10 @@ class Office extends Phaser.Scene {
   branch = -1;
   private replied = false;
   private readonly chatted = new Set<Chat>();
-  private beaten = false;
-  private boss = false;
+  private people: Person[] = [];
+  private readonly beaten = new Set<Post>();
+  /** Who he talks to: the opponent of the open chat or duel, or the last one. */
+  private met: Person | null = null;
   private round = 0;
   private panel!: Panel;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -70,12 +70,14 @@ class Office extends Phaser.Scene {
   create() {
     bakeHero(this);
     bakeColleague(this);
-    bakeCeo(this);
+    for (const key of ["ceo", "vp", "cpto"]) bakeCeo(this, key);
     bakeBuilding(this);
     for (let floor = 0; floor < FLOOR_COUNT; floor++)
       this.add.image(0, floorTop(floor), "building").setOrigin(0);
-    this.colleague = addCharacter(this, "colleague", COLLEAGUE_X);
-    this.ceo = addCharacter(this, "ceo", CEO_X);
+    this.people = STAFF.flatMap((posts, floor) =>
+      posts.map((post) => ({ post, floor, sprite: addCharacter(this, post.key, post.x, floor) })),
+    );
+    this.colleague = this.people[0].sprite;
     this.hero = addCharacter(this, "hero", WIDTH / 2);
     this.anims.create({
       key: "walk",
@@ -94,8 +96,12 @@ class Office extends Phaser.Scene {
       if (this.duel) this.answer(this.duel);
       else if (this.chat) this.choose(this.chat);
     });
-    onKey(this, "keydown-DOWN", () => this.moveHighlight(this.highlight + 1));
-    onKey(this, "keydown-UP", () => this.moveHighlight(this.highlight - 1));
+    onKey(this, "keydown-DOWN", () =>
+      this.choosing ? this.moveHighlight(this.highlight + 1) : this.takeLift(-1),
+    );
+    onKey(this, "keydown-UP", () =>
+      this.choosing ? this.moveHighlight(this.highlight - 1) : this.takeLift(1),
+    );
   }
 
   /** The panel line he has chosen, read by the tests. */
@@ -103,12 +109,36 @@ class Office extends Phaser.Scene {
     return this.panel.highlight;
   }
 
+  /** The elevator goes up from this floor: its boss is beaten. */
+  get liftOpen() {
+    return STAFF[this.floor].every((post) => !post.boss || this.beaten.has(post));
+  }
+
+  /** Up or down at the door, while he is free to walk: up only once the elevator is open. */
+  private takeLift(step: 1 | -1) {
+    const to = this.floor + step;
+    if (this.busy || !atLift(this.hero) || to < 0 || to >= FLOOR_COUNT) return;
+    if (step > 0 && !this.liftOpen) {
+      this.speech.say(this.hero, LIFT_CLOSED);
+      this.speech.after(LAST_WORD, () => this.speech.hush());
+      return;
+    }
+    this.speech.hush();
+    this.floor = to;
+    ride(this, this.hero, this.floor);
+  }
+
+  /** In a chat, a duel, a brush-off or the win: he cannot walk or ride. */
+  private get busy() {
+    return this.duel !== null || this.chat !== null || this.locked || this.won;
+  }
+
   get outcome() {
     return outcome(this.score);
   }
 
   private ask() {
-    const myths = this.boss ? CEO_MYTHS : COLLEAGUE_MYTHS;
+    const { myths } = this.met!.post;
     const myth = myths[this.round % myths.length];
     this.duel = myth;
     this.answered = false;
@@ -141,7 +171,7 @@ class Office extends Phaser.Scene {
   }
 
   private get opponent() {
-    return this.boss ? this.ceo : this.colleague;
+    return this.met!.sprite;
   }
 
   private showScore() {
@@ -162,22 +192,24 @@ class Office extends Phaser.Scene {
     else if (this.answered) this.speech.hurry();
   }
 
-  /** Space outside a duel: whoever stands in range duels, the CEO only once the colleague is beaten. */
+  /** Space outside a duel: whoever stands in range on his floor duels, a boss only once their floor's colleagues are beaten. */
   private approach() {
-    const boss = Math.abs(this.hero.x - CEO_X) <= TALK_RANGE;
-    if (!boss && Math.abs(this.hero.x - COLLEAGUE_X) > TALK_RANGE) return;
+    const met = this.people.find(
+      ({ sprite, floor }) => floor === this.floor && Math.abs(this.hero.x - sprite.x) <= TALK_RANGE,
+    );
+    if (!met) return;
+    this.met = met;
     // update() stops at a duel or the brush-off, so he would keep stepping on the spot.
     idle(this.hero);
-    if (boss && !this.beaten) {
+    if (met.post.boss && !STAFF[met.floor].every((post) => post.boss || this.beaten.has(post))) {
       this.locked = true;
-      // TODO(Jens): the CEO's brush-off, at most 38 letters.
-      this.speech.say(this.ceo, "Beat my people first.");
+      // TODO(Jens): the bosses' brush-off, at most 38 letters.
+      this.speech.say(met.sprite, "Beat my people first.");
       return;
     }
-    this.boss = boss;
-    const chat = CHATS[this.opponent.texture.key as keyof typeof CHATS];
-    if (this.chatted.has(chat)) this.startDuel();
-    else this.openChat(chat);
+    const chat = Object.hasOwn(CHATS, met.post.key) ? CHATS[met.post.key as keyof typeof CHATS] : null;
+    if (chat && !this.chatted.has(chat)) this.openChat(chat);
+    else this.startDuel();
   }
 
   /** The opponent opens the chat, and his choices fill the panel. */
@@ -220,8 +252,8 @@ class Office extends Phaser.Scene {
   private end(outcome: keyof typeof VERDICT) {
     this.duel = null;
     this.panel.hide();
-    if (outcome === "won" && !this.boss) this.beaten = true;
-    if (outcome === "lost" || !this.boss) {
+    if (outcome === "won") this.beaten.add(this.met!.post);
+    if (outcome === "lost" || this.met!.floor < FLOOR_COUNT - 1 || !this.met!.post.boss) {
       this.speech.say(this.opponent, VERDICT[outcome]);
       this.speech.after(LAST_WORD, () => this.speech.hush());
       return;
@@ -234,7 +266,7 @@ class Office extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
-    if (this.duel || this.chat || this.locked || this.won) return;
+    if (this.busy) return;
     const direction = Number(this.cursors.right.isDown) - Number(this.cursors.left.isDown);
     this.hero.play(direction ? "walk" : "hero-idle", true);
     if (direction === 0) return;

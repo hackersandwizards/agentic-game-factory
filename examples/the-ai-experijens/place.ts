@@ -7,7 +7,10 @@ export const FLOOR_COUNT = 3;
 export const floorTop = (floor: number) => (FLOOR_COUNT - 1 - floor) * HEIGHT;
 export const BAR_X = 400;
 export const COLLEAGUE_X = 280;
-export const CEO_X = BAR_X + 40;
+/** Where each floor's boss waits, by the bar. */
+export const BOSS_X = BAR_X + 40;
+/** The middle of the elevator door at the left end of every floor. */
+export const LIFT_X = 17;
 
 /** The pendant lamps: where each hangs and how strong its pool of light is, 1 the brightest. */
 export const LAMPS = [

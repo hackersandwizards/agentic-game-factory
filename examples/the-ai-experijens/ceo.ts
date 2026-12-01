@@ -70,5 +70,8 @@ const CEO = [
   "........BBBBBBB.BBBBBBB.........",
 ];
 
-/** Draws the CEO into the texture "ceo", in the frames of `poses`. He faces left, towards the open space. */
-export const bakeCeo = (scene: Phaser.Scene) => bake(scene, "ceo", poses(CEO), LEGEND);
+/**
+ * Draws the CEO into the texture `key`, in the frames of `poses`. He faces left, towards the open space. Until quest
+ * 15 draws them, the VP and the CPTO wear his drawing under their own keys.
+ */
+export const bakeCeo = (scene: Phaser.Scene, key = "ceo") => bake(scene, key, poses(CEO), LEGEND);
