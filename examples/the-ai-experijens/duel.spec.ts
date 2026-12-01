@@ -111,6 +111,23 @@ test("three wrong comebacks lose the duel, teach three, and the duel starts agai
   expect(await view(page)).toMatchObject({ you: 0, them: 0, learned: 3, outcome: null });
 });
 
+test("the narrator ends a lost and a won duel on different headlines", async ({ page }) => {
+  const headline = async () => {
+    await expect.poll(async () => (await view(page)).line.color, { timeout: 4000 }).toBe("#d9b382");
+    return (await view(page)).said;
+  };
+  await walkToColleague(page);
+  for (let point = 0; point < 3; point++) {
+    await next(page);
+    await pick(page, true);
+  }
+  const lost = await headline();
+  await winDuel(page);
+  const won = await headline();
+  expect(lost).not.toBe("");
+  expect(won).not.toBe(lost);
+});
+
 test("a lost duel leaves the VP locked", async ({ page }) => {
   await walkToColleague(page);
   for (let point = 0; point < 3; point++) {

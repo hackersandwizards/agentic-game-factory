@@ -82,12 +82,16 @@ export class Speech {
   say(speaker: Sprite | null, text: string) {
     this.hush();
     this.speaker = speaker;
-    this.line.setText(text).setVisible(true);
-    const { scrollX, scrollY } = this.scene.cameras.main;
+    // The narrator's line stays fixed to the screen while he walks on.
+    this.line
+      .setText(text)
+      .setVisible(true)
+      .setScrollFactor(speaker ? 1 : 0);
     if (!speaker) {
-      this.line.setColor(SAND).setPosition(scrollX + WIDTH / 2, scrollY + HEIGHT / 2);
+      this.line.setColor(SAND).setPosition(WIDTH / 2, HEIGHT / 2);
       return;
     }
+    const { scrollX } = this.scene.cameras.main;
     const half = this.line.width / 2 + 4;
     const x = Phaser.Math.Clamp(speaker.x, scrollX + half, scrollX + WIDTH - half);
     this.line

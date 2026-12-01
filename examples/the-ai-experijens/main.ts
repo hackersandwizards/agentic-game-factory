@@ -21,6 +21,9 @@ const VERDICT = { won: "Fine, you win this one.", lost: "Ha! Come back when you 
 const REPLY_DELAY = 1200;
 /** How long the final line stays after the duel closes. */
 const LAST_WORD = 2000;
+/** The narrator's tabloid headline after the final line, at most 38 letters to a line, two lines. */
+const HEADLINE = { won: "GO-TO GUY FLATTENS OFFICE HYPE!", lost: "AI GURU STUMPED! BACK TO THE MANUAL" };
+const HEADLINE_TIME = 2500;
 // TODO(Jens): his line at the closed elevator, at most 38 letters.
 const LIFT_CLOSED = "Closed. My boss here comes first.";
 
@@ -251,7 +254,10 @@ class Office extends Phaser.Scene {
     if (outcome === "won") this.beaten.add(this.met!.post);
     if (outcome === "lost" || this.met!.floor < FLOOR_COUNT - 1 || !this.met!.post.boss) {
       this.speech.say(this.opponent, VERDICT[outcome]);
-      this.speech.after(LAST_WORD, () => this.speech.hush());
+      this.speech.after(LAST_WORD, () => {
+        this.speech.say(null, HEADLINE[outcome]);
+        this.speech.after(HEADLINE_TIME, () => this.speech.hush());
+      });
       return;
     }
     this.won = true;
