@@ -7,7 +7,7 @@ import {
   start,
   view,
   walk,
-  walkToCeo,
+  walkToBoss,
   walkToColleague,
   winDuel,
 } from "./play";
@@ -130,7 +130,7 @@ test("a lost duel leaves the CEO locked", async ({ page }) => {
   }
   await closed(page);
 
-  await walkToCeo(page);
+  await walkToBoss(page);
   await page.keyboard.press("Space");
   await expect.poll(async () => (await view(page)).locked).toBe(true);
 });
@@ -138,7 +138,7 @@ test("a lost duel leaves the CEO locked", async ({ page }) => {
 test("autopilot: the CEO is locked, then beating the colleague and the CEO wins the game", async ({
   page,
 }) => {
-  await walkToCeo(page);
+  await walkToBoss(page);
   await page.keyboard.press("Space");
   await expect.poll(async () => (await view(page)).locked).toBe(true);
   expect(await view(page)).toMatchObject({ myth: null, won: false });
@@ -150,7 +150,7 @@ test("autopilot: the CEO is locked, then beating the colleague and the CEO wins 
   await winDuel(page);
   expect((await view(page)).won).toBe(false);
 
-  await walkToCeo(page);
+  await walkToBoss(page);
   await winDuel(page);
   await expect.poll(async () => (await view(page)).won).toBe(true);
   expect(await pushRight(page)).toBe(0);

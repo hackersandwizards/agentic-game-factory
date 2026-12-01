@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { AMBER, FLOOR_Y, HEIGHT, NIGHT, SAND, TEAL, WIDTH } from "./place";
+import { AMBER, floorTop, FLOOR_Y, HEIGHT, NIGHT, SAND, TEAL, WIDTH } from "./place";
 import { crisp } from "./text";
 
 type Sprite = Phaser.GameObjects.Sprite;
@@ -20,10 +20,10 @@ type Character = keyof typeof CAST;
 export const idle = (sprite: Sprite) => sprite.chain().play(`${sprite.texture.key}-idle`);
 
 /**
- * Puts a character on the floor at `x`, idle, with a talk animation that flaps the mouth and ends still. The frames
+ * Puts a character on floor `floor` at `x`, idle, with a talk animation that flaps the mouth and ends still. The frames
  * are those of `poses` in bake.ts: 1 talks, 2 breathes out, 3 blinks.
  */
-export function addCharacter(scene: Phaser.Scene, key: Character, x: number) {
+export function addCharacter(scene: Phaser.Scene, key: Character, x: number, floor = 0) {
   const hold = CAST[key].breath;
   scene.anims.create({
     key: `${key}-talk`,
@@ -44,7 +44,7 @@ export function addCharacter(scene: Phaser.Scene, key: Character, x: number) {
     ],
     repeat: -1,
   });
-  return idle(scene.add.sprite(x, FLOOR_Y + 4, key).setOrigin(0.5, 1));
+  return idle(scene.add.sprite(x, floorTop(floor) + FLOOR_Y + 4, key).setOrigin(0.5, 1));
 }
 
 /**
@@ -71,9 +71,9 @@ export class Speech {
     this.hush();
     this.speaker = speaker;
     this.line.setText(text).setVisible(true);
-    const { scrollX } = this.scene.cameras.main;
+    const { scrollX, scrollY } = this.scene.cameras.main;
     if (!speaker) {
-      this.line.setColor(SAND).setPosition(scrollX + WIDTH / 2, HEIGHT / 2);
+      this.line.setColor(SAND).setPosition(scrollX + WIDTH / 2, scrollY + HEIGHT / 2);
       return;
     }
     const half = this.line.width / 2 + 4;

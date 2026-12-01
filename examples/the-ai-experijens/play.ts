@@ -23,6 +23,8 @@ export const view = (page: Page) =>
       outcome: string | null;
       locked: boolean;
       won: boolean;
+      floor: number;
+      liftOpen: boolean;
     };
     const bounds = office.speech.line.getBounds();
     return {
@@ -48,6 +50,8 @@ export const view = (page: Page) =>
       outcome: office.outcome,
       locked: office.locked,
       won: office.won,
+      floor: office.floor + 1,
+      liftOpen: office.liftOpen,
       chat: office.chat !== null,
       branch: office.branch,
       said: office.speech.line.text,
@@ -62,7 +66,8 @@ export const walk = async (page: Page, key: "ArrowLeft" | "ArrowRight", arrived:
   await page.keyboard.up(key);
 };
 export const walkToColleague = (page: Page) => walk(page, "ArrowRight", (x) => x > 245);
-export const walkToCeo = (page: Page) => walk(page, "ArrowRight", (x) => x > 405);
+export const walkToBoss = (page: Page) => walk(page, "ArrowRight", (x) => x > 405);
+export const walkToLift = (page: Page) => walk(page, "ArrowLeft", (x) => x < 40);
 
 /** Holds the right arrow for a moment and reads how far he got. */
 export const pushRight = async (page: Page) => {

@@ -2,6 +2,9 @@ export const WIDTH = 320;
 export const HEIGHT = 180;
 export const WORLD_WIDTH = 640;
 export const FLOOR_Y = 152;
+/** The building's floors, stacked in the world from the bottom up, each a band `HEIGHT` high. */
+export const FLOOR_COUNT = 3;
+export const floorTop = (floor: number) => (FLOOR_COUNT - 1 - floor) * HEIGHT;
 export const BAR_X = 400;
 export const COLLEAGUE_X = 280;
 export const CEO_X = BAR_X + 40;
