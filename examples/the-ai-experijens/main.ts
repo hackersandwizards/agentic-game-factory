@@ -3,13 +3,12 @@ import Phaser from "phaser";
 import { addBuilding } from "./building";
 import { addCharacter, idle, Speech } from "./cast";
 import { CHATS, type Chat } from "./chat";
-import { bakeCeo } from "./ceo";
-import { bakeColleague } from "./colleague";
 import { atLift, ride } from "./elevator";
 import { judge, outcome, type Myth, type Score } from "./duel";
 import { bakeHero, HERO_WALK } from "./hero";
 import { onKey } from "./keys";
 import { Panel } from "./panel";
+import { bakePeople } from "./people";
 import { STAFF, type Post } from "./staff";
 import { AMBER, DUSK, FLOOR_COUNT, floorTop, HEIGHT, SAND, WIDTH, WORLD_WIDTH } from "./place";
 
@@ -69,8 +68,7 @@ class Office extends Phaser.Scene {
 
   create() {
     bakeHero(this);
-    bakeColleague(this);
-    for (const key of ["ceo", "vp", "cpto"]) bakeCeo(this, key);
+    bakePeople(this);
     addBuilding(this);
     this.people = STAFF.flatMap((posts, floor) =>
       posts.map((post) => ({ post, floor, sprite: addCharacter(this, post.key, post.x, floor) })),
@@ -205,8 +203,8 @@ class Office extends Phaser.Scene {
       this.speech.say(met.sprite, "Beat my people first.");
       return;
     }
-    const chat = Object.hasOwn(CHATS, met.post.key) ? CHATS[met.post.key as keyof typeof CHATS] : null;
-    if (chat && !this.chatted.has(chat)) this.openChat(chat);
+    const chat = CHATS[met.post.key];
+    if (!this.chatted.has(chat)) this.openChat(chat);
     else this.startDuel();
   }
 

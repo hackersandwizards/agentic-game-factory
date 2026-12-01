@@ -1,17 +1,5 @@
 import { expect, test } from "@playwright/test";
-import {
-  closed,
-  next,
-  pick,
-  pushRight,
-  start,
-  view,
-  walk,
-  walkToBoss,
-  walkToColleague,
-  walkToLift,
-  winDuel,
-} from "./play";
+import { closed, next, pick, pushRight, start, view, walkToBoss, walkToColleague, winDuel } from "./play";
 
 test.beforeEach(({ page }) => start(page));
 
@@ -134,39 +122,6 @@ test("a lost duel leaves the VP locked", async ({ page }) => {
   await walkToBoss(page);
   await page.keyboard.press("Space");
   await expect.poll(async () => (await view(page)).locked).toBe(true);
-});
-
-test("autopilot: the VP is locked, then beating the colleague and a boss on each floor wins the game", async ({
-  page,
-}) => {
-  test.setTimeout(90_000);
-  await walkToBoss(page);
-  await page.keyboard.press("Space");
-  await expect.poll(async () => (await view(page)).locked).toBe(true);
-  expect(await view(page)).toMatchObject({ myth: null, won: false });
-  expect(await pushRight(page)).toBe(0);
-  await page.keyboard.press("Space");
-  await expect.poll(async () => (await view(page)).locked).toBe(false);
-
-  await walk(page, "ArrowLeft", (x) => x < 315);
-  await winDuel(page);
-  expect((await view(page)).won).toBe(false);
-
-  for (const floor of [2, 3]) {
-    await walkToBoss(page);
-    await winDuel(page);
-    expect((await view(page)).won).toBe(false);
-    await walkToLift(page);
-    await page.keyboard.press("ArrowUp");
-    await expect.poll(async () => (await view(page)).floor).toBe(floor);
-  }
-  await walkToBoss(page);
-  await winDuel(page);
-  await expect.poll(async () => (await view(page)).won).toBe(true);
-  expect(await pushRight(page)).toBe(0);
-  await page.keyboard.press("Space");
-  await page.waitForTimeout(200);
-  expect((await view(page)).myth).toBeNull();
 });
 
 test("the colleague's myth shows above their head in their colour", async ({ page }) => {

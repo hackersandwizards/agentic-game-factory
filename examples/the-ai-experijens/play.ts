@@ -65,6 +65,12 @@ export const walk = async (page: Page, key: "ArrowLeft" | "ArrowRight", arrived:
     .toBe(true);
   await page.keyboard.up(key);
 };
+/** Walks him until he stands within talking range of `x`, from whichever side he is on. */
+export const walkTo = async (page: Page, x: number) => {
+  const near = (at: number) => Math.abs(at - x) <= 30;
+  const { heroX } = await view(page);
+  if (!near(heroX)) await walk(page, heroX < x ? "ArrowRight" : "ArrowLeft", near);
+};
 export const walkToColleague = (page: Page) => walk(page, "ArrowRight", (x) => x > 245);
 export const walkToBoss = (page: Page) => walk(page, "ArrowRight", (x) => x > 405);
 export const walkToLift = (page: Page) => walk(page, "ArrowLeft", (x) => x < 40);

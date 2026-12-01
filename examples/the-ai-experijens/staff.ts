@@ -1,29 +1,39 @@
-import type { Character } from "./cast";
+import type { Opponent } from "./cast";
 import type { Myth } from "./duel";
 import { FLOORS } from "./myths";
 import { BOSS_X, COLLEAGUE_X } from "./place";
 
 /** Someone who duels him: who they are, where they stand on their floor, and the myths they ask. */
 export interface Post {
-  key: Character;
+  key: Opponent;
   x: number;
   myths: Myth[];
   boss: boolean;
 }
 
-const boss = (floor: number, key: Character): Post => ({
-  key,
-  x: BOSS_X,
-  myths: FLOORS[floor].boss.myths,
-  boss: true,
-});
+/** Where each person in the floor files stands, by their `name` there, and the key of their texture and chat. */
+const SPOTS: Record<string, { key: Opponent; x: number }> = {
+  Birte: { key: "birte", x: COLLEAGUE_X },
+  Okan: { key: "okan", x: 80 },
+  Frauke: { key: "frauke", x: 570 },
+  Ronja: { key: "vp", x: BOSS_X },
+  Lasse: { key: "lasse", x: 100 },
+  Priya: { key: "priya", x: COLLEAGUE_X },
+  Torben: { key: "torben", x: 530 },
+  Dagmar: { key: "cpto", x: BOSS_X },
+  Henrike: { key: "henrike", x: 100 },
+  Jannik: { key: "jannik", x: COLLEAGUE_X },
+  Sven: { key: "sven", x: 590 },
+  Konrad: { key: "ceo", x: BOSS_X },
+};
 
-/**
- * Who stands where, floor by floor from the bottom. Until quest 15 moves the cast in, floor 1 has one colleague, who
- * asks Birte's myths, and floors 2 and 3 only their boss.
- */
-export const STAFF: Post[][] = [
-  [{ key: "colleague", x: COLLEAGUE_X, myths: FLOORS[0].colleagues[0].myths, boss: false }, boss(0, "vp")],
-  [boss(1, "cpto")],
-  [boss(2, "ceo")],
-];
+function post({ name, myths }: { name: string; myths: Myth[] }, boss: boolean): Post {
+  if (!Object.hasOwn(SPOTS, name)) throw new Error(`${name} has no spot in SPOTS.`);
+  return { ...SPOTS[name], myths, boss };
+}
+
+/** Who stands where, floor by floor from the bottom: the three colleagues, then the boss. */
+export const STAFF: Post[][] = FLOORS.map(({ colleagues, boss }) => [
+  ...colleagues.map((colleague) => post(colleague, false)),
+  post(boss, true),
+]);

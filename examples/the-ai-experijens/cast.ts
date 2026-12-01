@@ -7,16 +7,26 @@ type Sprite = Phaser.GameObjects.Sprite;
 const LETTERS_PER_MOUTH = 8;
 /**
  * Each character: how long a still frame holds between breaths, their own pace so they never breathe in step, and
- * the colour of their lines: his cap, their sweater, the CEO's tie; the VP's and the CPTO's are placeholders.
+ * the colour of their lines, picked per person to read on the dark: his cap, the CEO's tie.
  */
 const CAST = {
   hero: { breath: 1300, voice: "#f4b6c8" },
-  colleague: { breath: 1100, voice: TEAL[0] },
-  ceo: { breath: 1700, voice: AMBER },
+  birte: { breath: 1100, voice: TEAL[0] },
+  okan: { breath: 1350, voice: "#e88a50" },
+  frauke: { breath: 1200, voice: "#86b86a" },
   vp: { breath: 1500, voice: "#8fb8e8" },
+  lasse: { breath: 1050, voice: "#dcb44a" },
+  priya: { breath: 1400, voice: "#f07080" },
+  torben: { breath: 1150, voice: "#9ccc6a" },
   cpto: { breath: 1250, voice: "#c9a0e8" },
+  henrike: { breath: 1450, voice: "#f08a76" },
+  jannik: { breath: 1000, voice: "#6fc3e0" },
+  sven: { breath: 1600, voice: "#e8c878" },
+  ceo: { breath: 1700, voice: AMBER },
 };
-export type Character = keyof typeof CAST;
+type Character = keyof typeof CAST;
+/** Everyone but him: who duels him. */
+export type Opponent = Exclude<Character, "hero">;
 
 /** Ends whatever the character was doing: still, a breath out, still, a breath out, a blink, and over again. */
 export const idle = (sprite: Sprite) => sprite.chain().play(`${sprite.texture.key}-idle`);

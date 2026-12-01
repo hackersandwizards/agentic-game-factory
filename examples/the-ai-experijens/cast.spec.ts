@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+import { CHATS } from "./chat";
+import { pushRight, start, view, walkTo, walkToLift, winDuel } from "./play";
+import { STAFF } from "./staff";
+
+test.beforeEach(({ page }) => start(page));
+
+test("autopilot: everyone opens their own chat, each boss only after their floor, and beating them all wins", async ({
+  page,
+}) => {
+  // Twelve duels with a chat each, three floors of walking.
+  test.setTimeout(240_000);
+  for (const [floor, posts] of STAFF.entries()) {
+    // STAFF lists each floor's boss last.
+    const boss = posts.at(-1)!;
+    await walkTo(page, boss.x);
+    await page.keyboard.press("Space");
+    await expect.poll(async () => (await view(page)).locked).toBe(true);
+    expect(await pushRight(page)).toBe(0);
+    await page.keyboard.press("Space");
+    await expect.poll(async () => (await view(page)).locked).toBe(false);
+
+    for (const post of posts) {
+      await walkTo(page, post.x);
+      await page.keyboard.press("Space");
+      await expect.poll(async () => (await view(page)).said).toBe(CHATS[post.key].opener);
+      await winDuel(page);
+    }
+    if (floor === STAFF.length - 1) break;
+    expect((await view(page)).won).toBe(false);
+    await walkToLift(page);
+    await page.keyboard.press("ArrowUp");
+    await expect.poll(async () => (await view(page)).floor).toBe(floor + 2);
+  }
+  await expect.poll(async () => (await view(page)).won).toBe(true);
+  expect(await pushRight(page)).toBe(0);
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(200);
+  expect((await view(page)).myth).toBeNull();
+});
