@@ -32,7 +32,7 @@ Decisions the next session needs, one line each.
 - Every character idles (still, breath out, still, breath out, blink) at their own pace, and speaks in their own colour: both in `CAST` in `cast.ts`, which also holds `addCharacter` and `idle`.
 - His walk is `HERO_WALK` [4, 0, 5, 0]: frames 4 and 5 swap his feet for `STEPS` in `walk.ts`, legs straight since his body faces the viewer, one foot lifted 2 px and swung 1 px forward. Legs that spread outward read as a jumping jack.
 - The myths live in `FLOORS` (`myths.ts`), one file per floor (`floor1.ts` to `floor3.ts`): three colleagues with four myths each and a boss (VP Ronja, CPTO Dagmar, CEO Konrad) whose four hype lines are answered only by comebacks their floor's colleagues teach; `myths.test.ts` checks counts, uniqueness, the boss rule and line lengths.
-- Myths come in a fixed round, each person's in order and then from the start again; comebacks keep their written order.
+- Each run shuffles every person's myths and each myth's comebacks once at boot (`shuffled` in `duel.ts`, called by `addStaff` in `roster.ts`) into `Person.myths`; `post.myths` stays in written order, and the round repeats the shuffled one. `?seed=N` replays a run, and the autopilot in `cast.spec.ts` plays seed 1 (`start(page, 1)`); tests find the right comeback through `office.duel.right`, never by position.
 - The scoring rule is `judge` in `duel.ts`, tested without a browser in `duel.test.ts` (`bun run test`).
 - A comeback line starts at x 0 with one letter before the 38: `*` marks a learned comeback.
 - The comebacks show in a panel (`Panel` in `panel.ts`) over the bottom 44 px (`PANEL_Y` 136), fixed to the screen and visible only during a duel; the spoken line shows above the heads.

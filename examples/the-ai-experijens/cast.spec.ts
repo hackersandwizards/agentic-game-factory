@@ -1,9 +1,24 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { CHATS } from "./chat";
 import { certificate, pushRight, start, view, walkTo, walkToLift, winDuel } from "./play";
 import { STAFF } from "./staff";
 
-test.beforeEach(({ page }) => start(page));
+const SEED = 1;
+test.beforeEach(({ page }) => start(page, SEED));
+
+/** Everyone's myths and comebacks in this run's order. */
+const order = (page: Page) =>
+  page.evaluate(() => {
+    const { game } = window as unknown as { game: { scene: { getScene(key: string): unknown } } };
+    const { people } = game.scene.getScene("office") as { people: { myths: object[] }[] };
+    return JSON.stringify(people.map(({ myths }) => myths));
+  });
+
+test("the same seed replays the same order of myths and comebacks", async ({ page }) => {
+  const first = await order(page);
+  await start(page, SEED);
+  expect(await order(page)).toBe(first);
+});
 
 test("autopilot: everyone opens their own chat, each boss only after their floor, and beating them all wins", async ({
   page,

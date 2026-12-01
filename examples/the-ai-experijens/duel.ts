@@ -68,3 +68,30 @@ const RANKS: [number, string][] = [
 ];
 
 export const rank = (percent: number) => RANKS.find(([least]) => percent >= least)![1];
+
+/** A random number in [0, 1) that repeats for the same seed (mulberry32), so a test or `?seed=` replays a run. */
+export function seeded(seed: number): () => number {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Fisher-Yates on a copy. */
+function mix<T>(list: T[], random: () => number): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** The myths in a new order, each with its comebacks in a new order and `right` still on the same text. */
+export const shuffled = (myths: Myth[], random: () => number): Myth[] =>
+  mix(myths, random).map(({ myth, comebacks, right }) => {
+    const order = mix(comebacks, random);
+    return { myth, comebacks: order, right: order.indexOf(comebacks[right]) };
+  });

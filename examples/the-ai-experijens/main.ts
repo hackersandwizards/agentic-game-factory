@@ -1,12 +1,13 @@
 import "@fontsource/press-start-2p/latin-400.css";
 import Phaser from "phaser";
 import { addBuilding } from "./building";
-import { addCharacter, idle, Speech } from "./cast";
+import { idle, Speech } from "./cast";
 import { CHATS, type Chat } from "./chat";
 import { atLift, ride } from "./elevator";
-import { judge, outcome, type Myth, type Score } from "./duel";
+import { judge, outcome, seeded, type Myth, type Score } from "./duel";
 import { addHero, bakeHero } from "./hero";
 import { onKey } from "./keys";
+import { addStaff, type Person } from "./roster";
 import { Panel } from "./panel";
 import { bakePeople } from "./people";
 import { STAFF, type Post } from "./staff";
@@ -28,12 +29,6 @@ const HEADLINE_TIME = 2500;
 // TODO(Jens): his line at the closed elevator, at most 38 letters.
 const LIFT_CLOSED = "Closed. My boss here comes first.";
 
-/** Someone in the building who duels him, and the floor they stand on. */
-interface Person {
-  post: Post;
-  sprite: Phaser.GameObjects.Sprite;
-  floor: number;
-}
 const TEXT: Phaser.Types.GameObjects.Text.TextStyle = {
   fontFamily: '"Press Start 2P"',
   fontSize: "8px",
@@ -76,9 +71,9 @@ class Office extends Phaser.Scene {
     bakeHero(this);
     bakePeople(this);
     addBuilding(this);
-    this.people = STAFF.flatMap((posts, floor) =>
-      posts.map((post) => ({ post, floor, sprite: addCharacter(this, post.key, post.x, floor) })),
-    );
+    const seed = new URLSearchParams(location.search).get("seed");
+    const random = seeded(seed === null ? Math.floor(Math.random() * 2 ** 32) : Number(seed));
+    this.people = addStaff(this, random);
     this.colleague = this.people[0].sprite;
     this.hero = addHero(this, WIDTH / 2);
     this.cameras.main.setBounds(0, floorTop(0), WORLD_WIDTH, HEIGHT).startFollow(this.hero, true);
@@ -136,7 +131,7 @@ class Office extends Phaser.Scene {
   }
 
   private ask() {
-    const { myths } = this.met!.post;
+    const { myths } = this.met!;
     const myth = myths[this.round % myths.length];
     this.duel = myth;
     this.answered = false;

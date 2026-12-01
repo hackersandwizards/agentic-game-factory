@@ -176,9 +176,9 @@ export const beatEveryone = async (page: Page) => {
   await expect.poll(async () => (await view(page)).won).toBe(true);
 };
 
-/** Opens the game and waits until he stands at his start. */
-export const start = async (page: Page) => {
-  await page.goto("/examples/the-ai-experijens/");
+/** Opens the game, with `seed` fixing the order of myths and comebacks, and waits until he stands at his start. */
+export const start = async (page: Page, seed?: number) => {
+  await page.goto(`/examples/the-ai-experijens/${seed === undefined ? "" : `?seed=${seed}`}`);
   await page.waitForFunction(() => "game" in window);
   await expect.poll(async () => (await view(page)).heroX).toBe(160);
 };

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { judge, outcome, passed, percent, rank, type Score } from "./duel";
+import { judge, outcome, passed, percent, rank, seeded, shuffled, type Myth, type Score } from "./duel";
 import { FLOORS } from "./myths";
 
 const [myth] = FLOORS[0].colleagues[0].myths;
@@ -56,4 +56,24 @@ test("the rank climbs with the score, and only 100% makes him a consultant", () 
     "Prompt Intern",
     "Prompt Intern",
   ]);
+});
+
+const { myths } = FLOORS[0].colleagues[0];
+/** What a shuffle must keep, in any order: each myth, its right comeback by text, and its four comebacks. */
+const contents = (list: Myth[]) =>
+  Object.fromEntries(
+    list.map((each) => [each.myth, [each.comebacks[each.right], [...each.comebacks].sort()]]),
+  );
+
+test("two seeds ask the same myths in another order, each with its right comeback kept", () => {
+  const one = shuffled(myths, seeded(1));
+  const two = shuffled(myths, seeded(2));
+  expect(contents(one)).toEqual(contents(myths));
+  expect(contents(two)).toEqual(contents(myths));
+  expect(one.map((each) => each.myth)).not.toEqual(two.map((each) => each.myth));
+  expect(one.map((each) => each.comebacks)).not.toEqual(myths.map((each) => each.comebacks));
+});
+
+test("the same seed shuffles the same way", () => {
+  expect(shuffled(myths, seeded(7))).toEqual(shuffled(myths, seeded(7)));
 });
