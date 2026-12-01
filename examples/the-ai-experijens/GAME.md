@@ -34,7 +34,7 @@ A side view, as in the adventure games of the early nineties: you walk left and 
 - Place: an old brick building. On the left an open-plan office with arched windows, desks and whiteboards; on the right a bar with a counter, shelves and warm lamps.
 - Palette: brick red `#8b3a2e`, mortar sand `#d9b382`, dusk blue `#1f2a44`, lamp amber `#f59e0b`, bar teal `#2fa39a`, night `#0b1118`.
 - Canvas: the 320x180 of `main.ts`, the scene 640 wide. Sprites are grids of characters drawn in code, the hero 32x48.
-- Mood: dusk, funny, a little swagger. Sound is cut from v1.
+- Mood: dusk, funny, a little swagger. Sound is code, as in the example (quest 17).
 - Language: English. Every character is invented;
 - All art is drawn in code or own work. Nothing is taken from the reference games: no character, name, background or font.
 
@@ -42,12 +42,10 @@ A side view, as in the adventure games of the early nineties: you walk left and 
 
 - An inventory, and items to combine.
 - Save games.
-- Sound and music.
 - Touch controls.
-- A random order of myths.
 - An online leaderboard, or anything that needs a server or an account.
 - Real names of colleagues.
-- A menu or settings.
+- Settings.
 
 ## Quests
 
@@ -67,3 +65,6 @@ A side view, as in the adventure games of the early nineties: you walk left and 
 - [x] 11. The narrator: every duel ends with a tabloid headline, one for a win and one for a loss. Done when: a test reads a different headline after a won and a lost duel. Habit: Small diffs. The quest needed 17 changed lines of game code; the one line beyond the plain timer, the narrator fixed to the screen, came from asking what happens when he walks on while the headline shows, and a screenshot mid-walk showed it before any test did.
 - [x] 12. Score and rank (S): the win screen adds up the run and shows a title, from "Prompt Intern" to "AI Consultant", and keeps the best one. Rules: the best score is kept in `localStorage`, read in `try`/`catch` with a fresh start as the fallback ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)). Done when: a test wins without a wrong pick and reads the top title, and one with wrong picks reads a lower one. Habit: Grill me. The quest line was written before quest 16 built the score and certificate, so half of it was already done: the first question asked what was left before any plan, and the second fixed the ladder, where "AI Consultant" now needs a game without a mistake.
 - [x] 16. Live score and certificate: the share of right picks shows in the corner from the first pick on, rounded down so only a game without a mistake shows 100%, and the end screen is a certificate with that score, passed above 80%. Done when: a test with no mistakes reads 100% and passed, and one with exactly 80% reads not passed. Habit: Test first. "More than 80%" hid its edge in one word: a test that lands on exactly 80% (9 wrong, 36 right) stayed green until the pass rule was turned to "80 or more", and went red then, so the edge is now held by a test rather than by the wording.
+- [ ] 17. Sound and music, made in code on one AudioContext as `examples/present/systems/sound.ts` does, no audio files: a tick per step, a click when the highlight moves, a rising chime for a right pick, a low buzz for a wrong one, a jingle for a won duel, and a quiet loop that changes from the office to the bar. M mutes, and the mute survives a reload. Done when: a test reads the last sound after a right and after a wrong pick, and reads muted after M and a reload.
+- [ ] 18. Random myth order: each run shuffles every person's myths and the order of the four comebacks, so a second game is not a memory test; the learned list and the boss rule stay as they are. Done when: a test over `duel.ts` finds the same myths in another order for two different seeds, and the autopilot still wins with a fixed seed.
+- [ ] 19. Title screen: before the office, the game's name, the controls and the best rank from `localStorage`; Space starts the game, and winning returns to the title. Done when: a test reads the title, presses Space, reads the hero on floor 1, and reads the best rank on the title after a reload.
