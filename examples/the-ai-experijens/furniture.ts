@@ -48,6 +48,31 @@ export function desk(pen: Pen, x: number) {
   pen(SHADE, x, DESK_Y + 3, 48);
 }
 
+const PINK = ["#f59ab8", "#e86a9a", "#b84a76"];
+const TABLE_Y = 132;
+
+/** A pink ping pong table 60 wide from `x`, seen from the side: net, two bats and a ball resting by the net. */
+function pingPong(pen: Pen, x: number) {
+  for (const leg of [x + 5, x + 53]) pen(STEEL, leg, TABLE_Y + 5, 2, FLOOR_Y - TABLE_Y - 5);
+  pen(STEEL, x + 5, TABLE_Y + 12, 50);
+  pen(PINK[0], x, TABLE_Y, 60, 2);
+  pen(WHITE, x, TABLE_Y + 2, 60);
+  pen(PINK[1], x, TABLE_Y + 3, 60, 2);
+  pen(PINK[2], x, TABLE_Y + 5, 60);
+  pen(LIT, x, TABLE_Y, 60);
+  pen(SHADE, x + 2, TABLE_Y + 6, 56);
+  pen(NIGHT, x + 29, TABLE_Y - 6, 2, 6);
+  for (let y = TABLE_Y - 5; y < TABLE_Y; y += 2) pen(WHITE, x + 29, y, 2);
+  for (const [bat, colour] of [
+    [x + 8, BRICK],
+    [x + 46, TEAL[1]],
+  ] as const) {
+    pen(colour, bat, TABLE_Y - 2, 6, 2);
+    pen(WOOD[1], bat + 6, TABLE_Y - 1, 3);
+  }
+  pen(WHITE, x + 35, TABLE_Y - 2, 2, 2);
+}
+
 /** A whiteboard 56 wide from `x`: a chart that only goes up, and notes beside it. */
 function whiteboard(pen: Pen, x: number) {
   pen(STEEL, x, 54, 56, 36);
@@ -152,7 +177,7 @@ export function stool(pen: Pen, x: number) {
   pen(LIT, x - 6, 128, 12);
 }
 
-/** Floor 1, left: desks under a whiteboard, the colleague's desk and a plant, lit by two lamps. */
+/** Floor 1, left: desks under a whiteboard, the colleague's desk, a pink ping pong table and a plant, lit by two lamps. */
 export const OPEN_SPACE: Room = {
   wall: brickWall(RED_BRICK, [56, 216, 356]),
   furnish(pen) {
@@ -160,6 +185,7 @@ export const OPEN_SPACE: Room = {
     desk(pen, 104);
     desk(pen, COLLEAGUE_X + 20);
     plant(pen, 56);
+    pingPong(pen, 192);
   },
   lamps: [
     { x: 136, power: 0.45 },

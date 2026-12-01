@@ -44,3 +44,4 @@ Decisions the next session needs, one line each.
 - `cover.webp` is the tile on the games list: retake it with the playtest script's `--cover` after the look changes.
 - Sound is code in `sound.ts` on one AudioContext, resumed by the first key press, no audio files: `sfx.step` (walk frames only: the talk and idle animations fire `animationupdate` too), `click` (a highlight move), `right`, `wrong`, `jingle` (a won duel). Tests read `office.jukebox` (`last`, `muted`): `office.sound` is Phaser's SoundManager.
 - Music is two tunes written for this game, `OFFICE` and `BAR` in `sound.ts`, notes in semitones from A4; `music()` in `update()` plays the bar's on the top floor right of `SPLIT_X`. M mutes everything, kept under `localStorage` key `the-ai-experijens-muted`.
+- The pink ping pong table in the open space (`pingPong` in `furniture.ts`, x 192 to 252) is pink outside the palette at Jens's request.
