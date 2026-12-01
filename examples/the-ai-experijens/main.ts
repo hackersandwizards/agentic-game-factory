@@ -6,7 +6,7 @@ import { CHATS, type Chat } from "./chat";
 import { atLift, ride } from "./elevator";
 import { judge, outcome, seeded, type Myth, type Score } from "./duel";
 import { addHero, bakeHero } from "./hero";
-import { onKey } from "./keys";
+import { held, onKey } from "./keys";
 import { addStaff, type Person } from "./roster";
 import { Panel } from "./panel";
 import { bakePeople } from "./people";
@@ -267,7 +267,8 @@ class Office extends Phaser.Scene {
   update(_time: number, delta: number) {
     music(this.floor === FLOOR_COUNT - 1 && this.hero.x > SPLIT_X);
     if (this.busy) return;
-    const direction = Number(this.cursors.right.isDown) - Number(this.cursors.left.isDown);
+    const right = this.cursors.right.isDown || held.has("RIGHT");
+    const direction = Number(right) - Number(this.cursors.left.isDown || held.has("LEFT"));
     this.hero.play(direction ? "walk" : "hero-idle", true);
     if (direction === 0) return;
     const x = this.hero.x + (direction * SPEED * delta) / 1000;

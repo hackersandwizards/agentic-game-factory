@@ -12,9 +12,61 @@
         height: 100%;
         background: var(--night);
       }
+      /* Touch buttons in the bottom corners, only where the main pointer is a finger: a keyboard player never sees
+         them. 44 px, the smallest comfortable touch target, 6 px apart: on an 844x390 phone held sideways the canvas
+         at zoom 2 leaves 102 px on each side, so both columns stand beside the game. */
+      #pad {
+        display: none;
+      }
+      @media (pointer: coarse) {
+        #pad {
+          display: block;
+        }
+      }
+      #pad div {
+        position: fixed;
+        bottom: 6px;
+        display: grid;
+        grid-template-columns: 44px 44px;
+        gap: 6px;
+      }
+      #pad div:last-child {
+        right: 6px;
+      }
+      #pad div:first-child {
+        left: 6px;
+      }
+      #pad button {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 2px solid #d9b382;
+        border-radius: 50%;
+        background: #1f2a4499;
+        color: #d9b382;
+        font: 8px "Press Start 2P";
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      /* The pixel font has no arrows: the fallback font's need twice the size to read. */
+      #pad button[aria-label] {
+        font: 16px sans-serif;
+      }
     </style>
   </head>
   <body>
+    <div id="pad">
+      <div>
+        <button data-key="LEFT" aria-label="left">&#9664;</button
+        ><button data-key="RIGHT" aria-label="right">&#9654;</button>
+      </div>
+      <div>
+        <button data-key="UP" aria-label="up">&#9650;</button><button data-key="SPACE">talk</button
+        ><button data-key="DOWN" aria-label="down">&#9660;</button><button data-key="ENTER">pick</button>
+      </div>
+    </div>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>
