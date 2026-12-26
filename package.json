@@ -33,7 +33,7 @@
     "mutation": "bun --no-env-file scripts/tasks.mjs mutation"
   },
   "dependencies": {
-    "@fontsource/press-start-2p": "5.3.1",
+    "@fontsource/press-start-2p": "6.0.0",
     "phaser": "4.3.0"
   },
   "devDependencies": {
