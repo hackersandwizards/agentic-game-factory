@@ -3,8 +3,9 @@ import { awardTotal, earnsGold, winAwards } from "./score";
 
 type Moving = Parameters<typeof isStomp>[0] & { center: { x: number } };
 
-// The run is won this many px before the goal. He stops 75 to 95 px short of it (the run brakes in about 15 px, a dash
-// overshoots the line by up to 16 px in one step), so he never hides it.
+// The run is won this many px before the goal, so he stops clear of it: 75 to 95 px short (the run brakes in about
+// 15 px, a dash overshoots the line by up to 16 px in one step). Nearer only where a kill's hit-stop meets the finish in
+// a slow frame: Phaser runs the rest of that frame's steps, and the paused wizard does not brake in them.
 const FINISH = 112;
 
 /** What stands for the level's objects in its run (their sprites, say): the run hands each back in its events and never looks inside. */
@@ -171,11 +172,11 @@ export class Run<P extends Parts> {
 
   /**
    * Called every physics step with the wizard's x: past the finish line the run is won, once, at the second the clock
-   * showed last (read again at the win, it could round a second further). The awards replace the bug points as
-   * the score.
+   * showed last (read again at the win, it could round a second further), and never after the game is over. The awards
+   * replace the bug points as the score.
    */
   arrive(x: number) {
-    if (this.won || x <= this.goal - FINISH) return;
+    if (this.won || this.gameOver || x <= this.goal - FINISH) return;
     this.won = true;
     const time = this.shown;
     const gold = earnsGold(time);

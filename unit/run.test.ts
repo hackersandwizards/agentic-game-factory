@@ -248,7 +248,20 @@ test("a win stands over a hit that was still playing out", () => {
   run.arrive(GOAL);
   seen.length = 0;
   expect(run.recover()).toBe(false);
+  expect(run.won).toBe(true);
   expect(run.gameOver).toBe(false);
+  expect(seen).toEqual([]);
+});
+
+test("past the finish line after GAME OVER is no win", () => {
+  const { run, seen } = watched();
+  run.lives = 1;
+  run.hurt(true, 0, 0);
+  run.recover();
+  seen.length = 0;
+  run.arrive(GOAL);
+  expect(run.won).toBe(false);
+  expect(run.gameOver).toBe(true);
   expect(seen).toEqual([]);
 });
 

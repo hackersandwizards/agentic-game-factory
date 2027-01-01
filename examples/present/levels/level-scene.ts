@@ -130,8 +130,11 @@ export class LevelScene extends Phaser.Scene {
     );
     // The win, in the physics step that takes him over the line: a slow frame runs several, and checked once a frame he
     // braked beside the goal or ran past it. Checked in the step a hit-stop starts in too: skipped there, a stomp just
-    // before the line once left him stopping 48 px from the goal.
-    this.physics.world.on(Phaser.Physics.Arcade.Events.WORLD_STEP, () => this.run.arrive(p.body.center.x));
+    // before the line once left him stopping 48 px from the goal. Fallen out of the level he wins nothing: `update()`
+    // charges the fall after the frame's steps.
+    this.physics.world.on(Phaser.Physics.Arcade.Events.WORLD_STEP, () => {
+      if (!this.terrain.fellOut(p.body.top)) this.run.arrive(p.body.center.x);
+    });
     this.layout.collide(p, this.bugPatrol, {
       crystal: (crystal) => this.run.collect(crystal, crystal.getData("secret") as boolean),
       heart: (heart) => this.run.heal(heart),

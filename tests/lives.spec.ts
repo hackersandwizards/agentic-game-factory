@@ -119,6 +119,20 @@ test("a hit just before the finish still wins", async ({ page }) => {
   expect(state).toEqual({ won: true, gameOver: false, past: true });
 });
 
+// Over the finish line in the very physics step in which he falls out of the level, he has fallen: the fall costs its
+// life and wins nothing.
+test("a fall out of the level over the finish line is no win", async ({ page }) => {
+  await startLevel(page);
+  await page.evaluate(`(() => {
+    const l = (${level.toString()})(), p = l.player;
+    p.moveTo(l.laptop.x - 114, l.layout.height + 72 + p.body.height / 2 - 2);
+    p.body.setVelocity(337.5, 480);
+  })()`);
+  const state = `(() => { const l = (${level.toString()})(); return { won: l.won, hits: l.hits }; })()`;
+  await page.waitForFunction(`(({ won, hits }) => won || hits)(${state})`);
+  expect(await page.evaluate(state)).toEqual({ won: false, hits: 1 });
+});
+
 // A fall into the first pit sends him back to the door through a cut: the world fades to the night and back while the
 // camera jumps there unseen. It panned about 1000 px in a quarter second, while he could already be steered off screen.
 // Each frame drawn from the fall until 60 frames after he moves again: the camera moves at most 16.5 world px (the

@@ -124,7 +124,7 @@ for (const dash of [false, true])
     await startLevel(page);
     await page.evaluate(`new Promise((done) => (${level.toString()})().time.delayedCall(800, done))`);
     await page.waitForFunction(() => window.game.loop.delta > 90);
-    await startFinish(page, `l.player.setPad("dash", ${dash})`);
+    await startFinish(page, `${bugsOff} l.player.setPad("dash", ${dash})`);
     await page.waitForFunction(`(${level.toString()})().player.body.velocity.x === 0`);
     const gap = await page.evaluate(
       `(() => { const l = (${level.toString()})(); return l.laptop.x - l.player.body.center.x; })()`,
