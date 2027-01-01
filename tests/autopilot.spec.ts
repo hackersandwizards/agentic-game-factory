@@ -112,6 +112,27 @@ test("an autopilot finishes the example level at 30 Hz", async ({ page }) => {
     .toBe(true);
 });
 
+// He stops clear of the laptop on a slow machine too: at 10 Hz the game runs six steps a frame, and a win seen once a
+// drawn frame came that many steps late, so he braked beside the laptop or ran past it. Phaser holds its timers to one
+// step a frame at the start while the door's tweens run on: the finish waits until the walk out of the door (800 ms on
+// those timers) is over, which went on after the win, and until a frame runs its six steps.
+for (const dash of [false, true])
+  test(`${dash ? "dashing" : "running"} into the finish at 10 Hz, he stops clear of the laptop`, async ({
+    page,
+  }) => {
+    await page.addInitScript(clock, 10);
+    await startLevel(page);
+    await page.evaluate(`new Promise((done) => (${level.toString()})().time.delayedCall(800, done))`);
+    await page.waitForFunction(() => window.game.loop.delta > 90);
+    await startFinish(page, `l.player.setPad("dash", ${dash})`);
+    await page.waitForFunction(`(${level.toString()})().player.body.velocity.x === 0`);
+    const gap = await page.evaluate(
+      `(() => { const l = (${level.toString()})(); return l.laptop.x - l.player.body.center.x; })()`,
+    );
+    console.log(`${dash ? "dashing" : "running"} at 10 Hz, he stops ${String(gap)} px before the laptop`);
+    expect(gap).toBeGreaterThan(60);
+  });
+
 // The win panel shows the run's time and score with the best ones this browser kept; junk in storage is no best.
 test("the win replaces corrupt records and keeps valid bests", async ({ page }) => {
   await page.addInitScript(() => {
@@ -501,17 +522,16 @@ test("a fall at the last tree shows how to dash", async ({ page }) => {
 });
 
 // The win panel's time is the HUD's last one: checked before the timer, the win rounded a second further when one
-// ended on the win's frame. Here the run's clock jumps a second on that frame.
+// ended on the win's frame. Here the run's clock jumps a second just before the win.
 test("the win panel shows the time the HUD showed last", async ({ page }) => {
   await startLevel(page);
   await page.evaluate(`(() => {
     const l = (${level.toString()})();
-    const jump = () => {
-      if (l.won || l.player.sprite.x <= l.laptop.x - 112) return;
-      l.events.off("preupdate", jump);
-      l.startedAt -= 1000;
+    const arrive = l.run.arrive.bind(l.run);
+    l.run.arrive = (x) => {
+      if (!l.won && x > l.laptop.x - 112) l.startedAt -= 1000;
+      arrive(x);
     };
-    l.events.on("preupdate", jump);
     const look = () => {
       if (!l.won) return;
       l.events.off("postupdate", look);

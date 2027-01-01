@@ -3,7 +3,7 @@ import { awardTotal, earnsGold, winAwards } from "./score";
 
 type Moving = Parameters<typeof isStomp>[0] & { center: { x: number } };
 
-// The run is won this many px before the goal. He stops about 80 px short of it (the run brakes in about 15 px, a dash
+// The run is won this many px before the goal. He stops 75 to 95 px short of it (the run brakes in about 15 px, a dash
 // overshoots the line by up to 16 px in one step), so he never hides it.
 const FINISH = 112;
 
@@ -170,7 +170,7 @@ export class Run<P extends Parts> {
   }
 
   /**
-   * Called every frame with the wizard's x: past the finish line the run is won, once, at the second the clock
+   * Called every physics step with the wizard's x: past the finish line the run is won, once, at the second the clock
    * showed last (read again at the win, it could round a second further). The awards replace the bug points as
    * the score.
    */

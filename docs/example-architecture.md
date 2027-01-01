@@ -207,7 +207,8 @@ Continuous stepping and drawing reuse part state and scratch geometry. Frame met
 flags or existing objects. Set up cross-part callbacks during scene creation. The run's events and
 other transitions, such as a hit, pickup or win, may start tweens or create UI. The camera runs its
 follow and sprite placement in one call. The scene orders its frame calls and sets up Phaser hooks.
-Wizard and BugPatrol track physics steps. Bands handles objects added to the scene.
+Wizard, BugPatrol and the scene's finish-line check track physics steps. Bands handles objects added
+to the scene.
 
 ## What stays as it is
 
